@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>자료구조 시뮬레이션 학습 목차</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: #f8f9fa;
+      padding: 36px 20px;
+      margin: 0;
+      color: #222;
+    }
+
+    .board-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    .board-header {
+      background-color: #ffd054;
+      padding: 24px 28px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+      margin-bottom: 24px;
+    }
+    .board-header h1 { margin: 0; font-size: 22px; font-weight: 700; }
+    .board-header p { margin: 6px 0 0; font-size: 13.5px; opacity: 0.85; }
+
+    /* 3열 레이아웃: 선형구조(좌) / 비선형구조(중) / 정렬(우) */
+    .three-col-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .col-card {
+      background-color: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      border: 1px solid #f0f0f0;
+      overflow: hidden;
+    }
+
+    .col-title-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 18px;
+      background-color: #fffdf5;
+      border-bottom: 2px solid #ffd054;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .col-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: #ffd054;
+      color: #222;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 14px;
+      margin: 0;
+    }
+
+    .toc-item {
+      margin-bottom: 8px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #eceef0;
+    }
+    .toc-item:last-child { margin-bottom: 0; }
+
+    .toc-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      padding: 12px 14px;
+      background-color: #f8f9fa;
+      border: none;
+      text-align: left;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #333;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    .toc-toggle:hover { background-color: #fff9db; color: #9c6f00; }
+
+    .toc-icon {
+      margin-left: auto;
+      font-size: 11px;
+      transition: transform 0.25s ease;
+      color: #888;
+    }
+    .toc-item.active .toc-icon { transform: rotate(180deg); color: #222; }
+
+    .sub-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      background-color: #ffffff;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease-out;
+    }
+
+    .sub-item a {
+      display: flex;
+      align-items: center;
+      padding: 10px 14px 10px 26px;
+      font-size: 13.5px;
+      color: #555;
+      text-decoration: none;
+      border-top: 1px solid #f4f5f7;
+      transition: all 0.2s ease;
+    }
+    .sub-item a:hover {
+      background-color: #fffde6;
+      color: #000;
+      font-weight: 600;
+      padding-left: 30px;
+    }
+    .sub-item a::before {
+      content: "•";
+      margin-right: 8px;
+      color: #ffd054;
+      font-weight: bold;
+    }
+
+    .empty-box {
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 13px;
+      color: #888;
+      background-color: #fafafa;
+      border-radius: 10px;
+      border: 1px dashed #e0e3e7;
+    }
+
+    /* 태블릿/모바일에서는 1열로 자동 전환 */
+    @media (max-width: 900px) {
+      .three-col-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="board-wrap">
+    <div class="board-header">
+      <h1>자료구조 & 알고리즘 학습 목차</h1>
+      <p>선형구조 · 비선형구조 · 정렬 시뮬레이터 모음</p>
+    </div>
+
+    <div class="three-col-grid">
+
+      <!-- 왼쪽: 선형구조 -->
+      <section class="col-card">
+        <div class="col-title-bar">
+          <span class="col-badge">01</span>
+          <span>선형구조</span>
+        </div>
+
+        <ul class="toc-list">
+          <!-- 스택 -->
+          <li class="toc-item active">
+            <button class="toc-toggle" type="button">
+              <span>스택 (Stack)</span>
+              <span class="toc-icon">▼</span>
+            </button>
+            <ul class="sub-list" style="max-height: 300px;">
+              <li class="sub-item">
+                <a href="./stack/index.html" target="_blank" rel="noopener noreferrer">스택(Stack) 시뮬레이터</a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 큐 -->
+          <li class="toc-item">
+            <button class="toc-toggle" type="button">
+              <span>큐 (Queue)</span>
+              <span class="toc-icon">▼</span>
+            </button>
+            <ul class="sub-list">
+              <li class="sub-item">
+                <a href="./queue/queue.html" target="_blank" rel="noopener noreferrer">큐(Queue) 시뮬레이터</a>
+              </li>
+              <li class="sub-item">
+                <a href="./queue/circle_queue.html" target="_blank" rel="noopener noreferrer">원형큐(Circle Queue) 시뮬레이터</a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 리스트 -->
+          <li class="toc-item">
+            <button class="toc-toggle" type="button">
+              <span>리스트 (List)</span>
+              <span class="toc-icon">▼</span>
+            </button>
+            <ul class="sub-list">
+              <li class="sub-item">
+                <a href="./list/list.html" target="_blank" rel="noopener noreferrer">리스트(List) 시뮬레이터</a>
+              </li>
+            </ul>
+          </li>
+
+          <!-- 연결 리스트 -->
+          <li class="toc-item">
+            <button class="toc-toggle" type="button">
+              <span>연결 리스트 (Linked List)</span>
+              <span class="toc-icon">▼</span>
+            </button>
+            <ul class="sub-list">
+              <li class="sub-item">
+                <a href="./linkedlist/linkedlist.html" target="_blank" rel="noopener noreferrer">연결 리스트(Linked List) 기초</a>
+              </li>
+              <li class="sub-item">
+                <a href="./linkedlist/linkedlist02.html" target="_blank" rel="noopener noreferrer">연결 리스트(Linked List) 시뮬레이터</a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 가운데: 비선형구조 -->
+      <section class="col-card">
+        <div class="col-title-bar">
+          <span class="col-badge">02</span>
+          <span>비선형구조</span>
+        </div>
+
+        <ul class="toc-list">
+          <li class="empty-box">트리 · 그래프 자료 준비 중</li>
+        </ul>
+      </section>
+
+      <!-- 오른쪽: 정렬 -->
+      <section class="col-card">
+        <div class="col-title-bar">
+          <span class="col-badge">03</span>
+          <span>정렬</span>
+        </div>
+
+        <ul class="toc-list">
+          <li class="empty-box">정렬 알고리즘 자료 준비 중</li>
+        </ul>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.toc-toggle').forEach(button => {
+      button.addEventListener('click', () => {
+        const currentItem = button.parentElement;
+        const currentSubList = button.nextElementSibling;
+        const isOpen = currentItem.classList.contains('active');
+
+        if (isOpen) {
+          currentItem.classList.remove('active');
+          currentSubList.style.maxHeight = null;
+        } else {
+          currentItem.classList.add('active');
+          currentSubList.style.maxHeight = currentSubList.scrollHeight + "px";
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
