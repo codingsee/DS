@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>트리 1차시 활동지 2</title>
+<style>
+:root { --ink:#1E2B3A; --soft:#55616F; --paper:#F8F6EF; --panel:#FFFFFF; --line:#C9CDD2; --edge:#6B7683; --blue:#1B5DB8; --bluebg:#E6EFFA; --green:#24692F; --greenbg:#E2EFDF; --red:#B3261E; --redbg:#FBE9E7; --yel:#FFF4CF; }
+*, ::before, ::after { box-sizing: border-box; }
+html { color-scheme: light; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif; padding-bottom: 110px; word-break: keep-all; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.page { width: min(1040px, 100% - 32px); margin: 0 auto; }
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; padding: 26px 0 14px; border-bottom: 3px solid var(--ink); }
+h1 { font-size: 30px; line-height: 1.25; margin: 0; flex: 1 1 320px; }
+h2 { font-size: 23px; line-height: 1.35; margin: 0 0 6px; }
+h3 { font-size: 18px; margin: 22px 0 8px; }
+p { margin: 0 0 8px; }
+.who { display: flex; flex-wrap: wrap; gap: 14px; }
+.who label { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.who input { width: 118px; }
+input[type=text], input[type=password], input[type=datetime-local] { height: 42px; padding: 4px 12px; border: 2px solid var(--edge); border-radius: 8px; background: #fff; }
+input[readonly] { background: #EEF0F2; }
+section.act { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 22px 24px 24px; margin-top: 22px; }
+.conds { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 14px; padding: 0; list-style: none; }
+.conds li { background: var(--yel); border: 2px solid #8A6A00; border-radius: 10px; padding: 6px 16px; font-weight: 700; }
+code, .code, .codebox, textarea.code, pre { font-family: 'D2Coding',Consolas,'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace; }
+.codebox { background: var(--paper); border: 2px solid var(--line); border-radius: 10px; padding: 12px 18px; overflow-x: auto; white-space: pre; font-size: 16px; margin: 6px 0 10px; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.btn { min-height: 44px; padding: 6px 18px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; }
+.btn:hover { background: #EFF2F5; }
+.btn.main { background: var(--ink); color: #fff; }
+.btn.main:hover { background: #31445A; }
+.btn.go { background: #FFD968; border-color: #8A6A00; }
+.btn.go:hover { background: #FFE594; }
+.btn:disabled { opacity: .45; cursor: default; }
+.say { flex: 1 1 280px; min-height: 28px; font-weight: 700; color: var(--blue); }
+.note { background: var(--yel); border: 2px solid #8A6A00; border-radius: 12px; padding: 12px 16px; margin: 10px 0; font-weight: 700; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.note p { margin: 0; flex: 1 1 300px; }
+.warn { color: var(--red); font-size: 20px; font-weight: 700; margin: 6px 0 10px; }
+.good { color: var(--green); font-size: 18px; font-weight: 700; margin: 6px 0 10px; }
+.how { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; counter-reset: h; }
+.how li { counter-increment: h; background: var(--bluebg); border-radius: 10px; padding: 8px 12px; font-size: 15px; line-height: 1.45; }
+.how li::before { content: counter(h); display: inline-block; min-width: 20px; margin-right: 4px; font-weight: 700; color: var(--blue); }
+
+/* 그리는 판 */
+.board { position: relative; border: 2px solid var(--edge); border-radius: 12px; background: #fff radial-gradient(#DDE1E6 1.2px, transparent 1.3px) 0 0 / 24px 24px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eline { stroke: var(--ink); stroke-width: 3; }
+.ehit { stroke: transparent; stroke-width: 18; cursor: pointer; pointer-events: stroke; }
+g.edge:hover .eline { stroke: var(--red); stroke-width: 5; }
+.rubber { stroke: var(--blue); stroke-width: 3; stroke-dasharray: 8 6; pointer-events: none; }
+.node { position: absolute; height: 48px; transform: translate(-50%, -50%); background: #fff; border: 3px solid var(--ink); border-radius: 8px; cursor: grab; touch-action: none; }
+.node.sel { border-color: var(--blue); background: #F5F9FF; z-index: 2; }
+.node.drag { cursor: grabbing; z-index: 3; }
+.node input { width: 100%; height: 100%; border: 0; background: transparent; text-align: center; font-weight: 700; padding: 0 12px; pointer-events: none; border-radius: 6px; }
+.node.edit input { pointer-events: auto; cursor: text; outline: none; }
+.node input::placeholder { color: #7A8490; font-weight: 400; }
+.dot { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; border: 0; background: transparent; border-radius: 50%; cursor: crosshair; touch-action: none; }
+:root { --dot: 5px; --dot-on: 10px; --dot-color: var(--blue); }
+.dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--dot); height: var(--dot); transform: translate(-50%, -50%); border-radius: 50%; background: #fff; border: 2px solid var(--dot-color); }
+.dot:hover::after, .dot.on::after { width: var(--dot-on); height: var(--dot-on); background: var(--dot-color); }
+.board.linking .dot::after { background: #C9CDD2; }
+.board.linking .dot.on::after, .board.linking .dot:hover::after { background: var(--dot-color); }
+.del { position: absolute; right: -13px; top: -13px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: var(--red); color: #fff; font: 700 15px/1 sans-serif; padding: 0; display: none; }
+.node:hover .del, .node.sel .del { display: block; }
+.locked .tools { display: none; }
+.locked .board { pointer-events: none; background: #FBFCFD; }
+.locked .dot, .locked .del { display: none !important; }
+
+.checks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+.checks li { font-weight: 700; font-size: 16px; }
+.checks li.ok { color: var(--green); } .checks li.no { color: var(--red); }
+.old { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: center; background: var(--paper); border-radius: 12px; padding: 12px 16px; margin-top: 12px; }
+.old svg { width: 100%; height: 180px; background: #fff; border: 2px solid var(--line); border-radius: 10px; }
+
+/* 코드 단계 */
+.ref { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.mini { width: 100%; height: 190px; background: #fff; border: 2px solid var(--line); border-radius: 10px; }
+.step { border-top: 2px solid var(--line); margin-top: 20px; padding-top: 6px; }
+.step h3 { margin-top: 12px; }
+textarea.code { width: 100%; min-height: 130px; border: 2px solid var(--edge); border-radius: 10px; padding: 10px 14px; font-size: 17px; line-height: 1.55; resize: vertical; background: #fff; tab-size: 4; }
+textarea.code.ok { border-color: var(--green); background: var(--greenbg); }
+textarea.code.no { border-color: var(--red); }
+.mark { font-weight: 700; font-size: 16px; line-height: 1.5; }
+.mark.ok { color: var(--green); } .mark.no { color: var(--red); }
+.run { background: #22272E; color: #E6EDF3; border-radius: 10px; padding: 10px 16px; font-size: 16px; margin: 8px 0 0; white-space: pre-wrap; }
+.run::before { content: '실행 결과'; display: block; color: #9DA7B3; font-size: 13px; font-family: 'Malgun Gothic',sans-serif; margin-bottom: 4px; }
+.lock { color: var(--soft); font-size: 15px; }
+
+/* 아래 막대 */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); color: #fff; z-index: 20; }
+.bar .page { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 0; }
+.bar .btn { color: var(--ink); border-color: #fff; }
+#sum { flex: 1 1 260px; font-weight: 700; }
+#out { margin-top: 22px; background: var(--panel); border: 2px solid var(--ink); border-radius: 14px; padding: 20px 24px; }
+#out textarea, .big { width: 100%; height: 190px; border: 2px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 15px; line-height: 1.6; resize: vertical; }
+.fb { border: 3px solid var(--red); background: var(--redbg); color: var(--red); border-radius: 12px; padding: 12px 16px; margin: 10px 0; white-space: pre-wrap; font-weight: 700; }
+
+/* 교사용 */
+.tbl { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+.tbl th, .tbl td { border: 1px solid var(--line); padding: 4px 6px; vertical-align: top; text-align: left; }
+.tbl th { background: #EEF0F2; position: sticky; top: 0; }
+.tbl td.y { color: var(--green); font-weight: 700; } .tbl td.n { color: var(--red); font-weight: 700; }
+.tbl tr.flag td { background: #FFF1F0; }
+.scroll { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.small { font-size: 14px; color: var(--soft); }
+[hidden] { display: none !important; }
+@media (max-width: 760px) { .how { grid-template-columns: 1fr 1fr; } .ref, .old { grid-template-columns: 1fr; } section.act { padding: 18px 14px; } }
+</style>
+</head>
+<body>
+<script>
+/* ================= 선생님이 고치는 곳 ================= */
+const CONFIG = {
+  // 구글폼 viewform 주소입니다. 비워 두면 [구글폼 열기] 버튼이 보이지 않습니다.
+  form: '',
+  // 교사용 화면 비밀번호를 SHA-256으로 바꾼 값입니다. 교사용 화면의 [새 비밀번호 줄 만들기]로 만든 줄로 바꿉니다. (샘플 비밀번호: tree2026)
+  pw: 'ac60e146d3f0533702b09569dbeb5e9c9c744e07af496deea26addd952fd68c5',
+};
+// 활동 2 트리 데이터입니다. 교사용 화면 1번 [데이터 줄 만들기]로 만든 줄로 아래 한 줄을 통째로 바꿉니다. (지금은 샘플 학생 데이터입니다)
+const TREES = {"10301":"게임(RPG(리니지, 메이플), 퍼즐(테트리스), 스포츠(축구))","10302":"음식(한식(비빔밥), 중식(짜장면, 짬뽕), 양식(피자))","10303":"노래(발라드(아이유), 힙합(지코), 댄스)","10304":"과일(사과, 배, 포도, 귤)","10305":"트리가 아님 / 노드: 학교, 1학년, 2학년, 3학년, 1반 / 간선: 학교-1학년, 학교-2학년, 1학년-1반","10306":"동물(포유류(개, 고양이), 조류(참새), 어류(고등어))","10307":"간식(과자(새우깡, 포카칩), 음료(콜라), 빵)","10308":"게임(PC(롤), 모바일(롤), 콘솔(마리오, 젤다))","10309":"(그리지 않음)","10310":"교통(버스(시내버스), 기차(KTX, SRT), 비행기)","10312":"날씨(맑음, 비(소나기, 장마), 눈(함박눈))"};
+// 피드백 데이터입니다. 교사용 화면 4번 [피드백 줄 만들기]로 만든 줄로 아래 한 줄을 통째로 바꿉니다. 비어 있으면 학생에게 "아직 공개되지 않았습니다"가 나옵니다.
+const FEEDBACK = 'CmtS/G1Y0TZtONX6397hP+Fd035EY4icEBIWl+HDtXwsjzJKbUIZmY7OWyI0jqoxlMTnIuv99TYg4BZVIkPKET2BZpskgbojcJBlx3693ui9wRpBL5j418W5L8xHOGofQR4tT0rGP37KmzTxVZxstG3QUOQOHN6vSXiXdn2NhNbE1veQj4ym1UCvcSiSEY0VbDRIXzO5JkyziVbj5zZHLKcusOShStkxNPBGAhcZsVgAsTOSm/cC9Slnj+nJprlAHRDKmoYGT3xt5Pko3ghfreIGX2yfSBue0egA7K9Kd5+DS4JwhrAn6JV4JLy8jxokoJDovMigfXqU+SpYJCjG7iWQm8qHnjM4rk9THF3MqQo9KSHKlA8FSB+RSnEjlWTatZZj+J/bZ8UJH6S1Z2KPWrVoA72oIjZJYb4KauxGF/oSIO+TLcFaLtdwlBY5UrAx6Qx14328vDZgtAs9Un7z7OMc59+rrSShC2we3k1ABh8WuVIOiKgCBPJV0yRhEY5Y7t7FFCJGW/y0XH+H3wEPV3q9gYT6Xdc+478y+4HyYDWbUbepPWxHpN/MwW/Ba8YvuMV6leaywGy6GYGKzqUP+zFBBsHPA7/P8jWVotgJgqq6xVQOXyfdMT8Y/YNXOVm+rHEL4rb3omdaD00xYmYMAx9ZkZn5J7X+77IBirxN9fS32yQryk9G8RQTg1VgW5+zL4R/j5D5U7qou9L6458tI8pPva1vFz4XwbPPh76XO6Vf/u6vaMbfDk54455XYCWDGUINO7qd1Vsm44hiKzfovGw++Y8dLpVZu5JfLB/3H4ICgC6zMJX//ssc/Yp+H/NBz1OX815ZcPVK8f1uJj2+Kbne5eAGpeDWGfuJiglpk+SN/1kOp1DWPl30cMKf/RWkB92Ql5BVeDYFeh0gQ0EQyF1mS8FV2IN8LLMFmB+71PedUos7Z502DoqWJfWm2EiRA8m+UxGlCxL3/PmG/WaM6ZtV4bgquGNztjRBFoiXzdGetBy0QxIAIhY0KZtPcpeYTkK1bHHq2CYaq6I0h+8MotpkmlCNH04zzUIFNFKC2fK4Pug7uxHPdBgWpYHBe4pAMnDZglQSVGm7HPGjUw3PmXPytkE24rk7576qw9V/nwWtHZZtiozNJT1O7ifPjVgGNgWiOUrQMpzbfK0SY2MBq3OPw1BrWqyuOxX0OUC4NSY4YP4Ob3NAQ/vmoARte8emfWJ8dPX9GriI51iJ4br2F8lEKFiv9VcycsA6fUuqEyvFhUa3WtCe+M3KlUe290920ZZyHJGudfsXzfPjj8pueS9OEbW45svVD8VQ1C9EyyPN4n7AQsoJzoJDfiu60FmqZSnq2fEp4bZbijjWodL+qAw1DQ9kuq3BO/XAnuQ3PVPNOQLkP8Kk9P9iUPtz1ydB8vnZKtqduN2YEEc/ZZsyIh1frqpZasZBsb92baBgPoWuto59GIzJwdQ3jV+7NUpomPE8g9iHuwHL0ZGAPIsNvQwwwySbb/38bZz2z5Km40qLqf7tuCctzp82LfL3koKPWW4gesYfrzuqBGoVR5dlYUAIdMLFfKsjWYWdjMbdaKySiMlU2cHZZYKMcK7IKiGZO8nmEr8OR09KU/EEY68rGKjDC6uGY4Eq7bEPTDvg5c8YsXAfFRx2Hv8dJYzvmpOwVYnWbCt/UJaPXxXZox+B2wh7e0PIqEFvXmEtSRzcaho9S1GqHL1eXiMVVOdPq1nwVGAhz9pK40CGSE5sJNvUzFtClvuM+4eX4y6n61jwdiwduoBQvWTQkT9K0osYwFEjYalaSquqNh4ETEhaAlmVF18x5DBl+5eiC1wbVT9hZS1RPCav1oCmrhZsy68Z57bq7/VEI/pkB4aP1tcndSoz8D8aLeowmPZmtFDXzxB4IkP6VXhlz/Z034YAAed9gM5zgbtdnSP0G6X6NsxC95FNj1ZmRnGlCEYWQvbDu4KDRV4Fna9qb7X1l4BE5vnK7u0b5/ZQKxjeH8WS9GbFXjAncYmVX9X8fzuchcdYIKPriMREA27q08DdHl0M3RZL1MrF5FO6u/QNctKqaAx+5vDy5nAXxPIcZ1fxbOSMaxuw6OUaBoo7SJYkS43sXtrWKP73mWxb3Ra5HIddQgJIwnwOpBv3+uRqOpsLFOW2kztsa2Dm1EKeQ8kBqbcCyuDeic87SQ9CO0VmIaTsCXlcYJ/Ec0+TrQIGdcHHdm4yqm96zmwDca8xaEgZ0+n0752PdJtNEwvXkfDT01UnzIU+hfDiJcJmKNoGpPv0AzGon1bTxwv7Ka+ZfrPq8AJmoxt3MLTw0naze3vKYzagmp2Wz/RAGnJ0JYwMdDbiFhTOyAObaRBtCCIgYRFsQ8pOClxt6ck=';
+/* ===================================================== */
+</script>
+
+<main class="page" id="student">
+<header class="top">
+  <h1>트리 1차시 활동지 2</h1>
+  <div class="who">
+    <label>학번 <input type="text" id="sid" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+    <label>이름 <input type="text" id="name" autocomplete="off"></label>
+  </div>
+</header>
+
+<div id="again" class="note" hidden>
+  <p id="againWho"></p>
+  <button type="button" class="btn main" id="goOn">이어서 하기</button>
+  <button type="button" class="btn" id="startNew">새로 시작하기</button>
+</div>
+
+<section class="act">
+  <h2>활동 4. 내 트리를 코드로 고칩니다</h2>
+  <p>활동 2에서 만든 내 트리를 불러옵니다. 학번과 이름을 쓰고 [내 트리 불러오기]를 누릅니다.</p>
+  <div class="tools"><button type="button" class="btn main" id="load">내 트리 불러오기</button><div class="say" id="loadSay" role="status"></div></div>
+  <div id="notFound" class="note" hidden>
+    <p>학번을 확인합니다. 맞으면 선생님께 말합니다.</p>
+    <button type="button" class="btn" id="useMeal">급식 트리로 하기</button>
+  </div>
+
+  <div id="treeArea" hidden>
+    <ul class="conds"><li>높이는 3</li><li>루트의 차수는 3</li><li>리프는 4개</li></ul>
+    <div id="fixHow" hidden>
+      <p class="warn">트리를 완성하세요.</p>
+      <ol class="how">
+        <li>[+ 노드]를 누르고, 놓을 자리를 누릅니다.</li>
+        <li>네모를 누르면 이름을 고칠 수 있습니다.</li>
+        <li>점을 누르고, 이을 노드의 점을 누릅니다.</li>
+        <li>선을 누르면 지워집니다. 네모의 ×를 누르면 노드가 지워집니다.</li>
+      </ol>
+    </div>
+    <p id="treeGood" class="good" hidden></p>
+    <div id="boardWrap"><div data-board="t4" data-h="420"></div></div>
+    <div class="tools" id="checkRow" hidden style="margin-top:10px">
+      <button type="button" class="btn go" id="checkTree">결과 확인</button>
+      <div class="say" id="tryLeft"></div>
+    </div>
+    <ul class="checks" id="treeChecks"></ul>
+    <div class="old" id="oldTree" hidden><svg id="oldSvg" aria-label="원래 내 트리"></svg><p id="oldMsg" class="good" style="color:var(--ink)"></p></div>
+  </div>
+</section>
+
+<section class="act" id="codeArea" hidden>
+  <h2>코드 5단계</h2>
+  <p>한 단계를 맞히면 다음 단계가 열립니다. 틀리면 고쳐서 다시 [확인]을 누릅니다.</p>
+  <div class="ref">
+    <div>
+      <h3>내 트리</h3>
+      <svg class="mini" id="miniSvg" aria-label="내 트리"></svg>
+      <p class="small" id="treeText"></p>
+    </div>
+    <div>
+      <h3>이렇게 씁니다 (도서관 트리)</h3>
+      <p class="small">부모마다 리스트를 하나씩 만듭니다. 변수 이름은 root, child1, child2, child3입니다. child1에는 root의 첫 번째 자식의 자식을 담습니다.</p>
+      <div class="codebox">root = ["만화", "소설", "과학"]
+child1 = ["액션", "코믹"]
+child2 = []
+child3 = ["우주"]</div>
+    </div>
+  </div>
+  <div id="steps"></div>
+  <div id="allDone" class="note" hidden><p>코드 5단계를 모두 마쳤습니다. 아래 [결과 복사]를 누르고 구글폼의 "활동4. 결과 붙여넣기"에 붙여 넣습니다. 그다음 Colab 노트의 활동 5를 합니다. 완성한 코드는 구글폼의 "활동5. 결과 붙여넣기"에 붙여 넣습니다.</p></div>
+</section>
+
+<section id="out" hidden>
+  <h2>내 결과</h2>
+  <p>[결과 복사]를 누르고 구글폼의 "활동4. 결과 붙여넣기"에 붙여 넣습니다. 마지막 # 줄까지 모두 붙여 넣습니다. 다 못 했어도 수업이 끝나기 전에 제출합니다.</p>
+  <textarea id="outText" readonly aria-label="내 결과"></textarea>
+</section>
+
+<section class="act" id="fbArea">
+  <h2>선생님 피드백 보기</h2>
+  <p>선생님이 공개 코드를 알려 주면 봅니다.</p>
+  <div class="tools">
+    <label><b>학번</b> <input type="text" id="fbSid" inputmode="numeric" maxlength="5" style="width:110px" autocomplete="off"></label>
+    <label><b>공개 코드</b> <input type="text" id="fbCode" style="width:170px" autocomplete="off"></label>
+    <button type="button" class="btn main" id="fbGo">보기</button>
+    <div class="say" id="fbSay" role="status"></div>
+  </div>
+  <div id="fbOut"></div>
+</section>
+</main>
+
+<div class="bar" id="bar"><div class="page">
+  <div id="sum" role="status"></div>
+  <button type="button" class="btn" id="copy" disabled>결과 복사</button>
+  <a class="btn" id="form" target="_blank" rel="noopener" hidden>구글폼 열기</a>
+</div></div>
+
+<!-- ================= 교사용 화면 (#teacher) ================= -->
+<main class="page" id="teacher" hidden>
+<header class="top"><h1>교사용 · 트리 1차시 활동지 2</h1></header>
+<section class="act" id="gate">
+  <h2>비밀번호</h2>
+  <div class="tools"><input type="password" id="tpw" autocomplete="off"><button type="button" class="btn main" id="tgo">열기</button><div class="say" id="tsay"></div></div>
+</section>
+<div id="tbody" hidden>
+  <p class="small">이 화면에서 읽은 학생 자료는 이 컴퓨터의 브라우저 안에만 있습니다. 어디로도 보내지 않습니다. <button type="button" class="btn" id="tclear" style="min-height:32px;padding:2px 10px;font-size:14px">이 컴퓨터의 교사용 기록 지우기</button></p>
+
+  <section class="act">
+    <h2>1. 활동 2 결과로 트리 데이터 만들기</h2>
+    <p>활동 2 응답 시트에서 <b>결과 열</b>을 통째로 복사해 붙여 넣습니다. 같은 학번은 마지막 제출을 씁니다.</p>
+    <textarea class="big" id="a2in" placeholder="응답 시트의 결과 열을 붙여 넣습니다"></textarea>
+    <div class="tools" style="margin-top:8px"><button type="button" class="btn main" id="a2go">읽기</button><div class="say" id="a2say"></div></div>
+    <div class="scroll" id="a2tbl" hidden></div>
+    <div id="a2line" hidden>
+      <h3>데이터 줄</h3>
+      <p>index.html에서 <code>const TREES =</code>로 시작하는 줄을 아래 줄로 통째로 바꾸고 커밋합니다. 이름은 들어 있지 않습니다.</p>
+      <textarea class="big code" id="a2out" readonly style="height:110px"></textarea>
+      <div class="tools" style="margin-top:8px"><button type="button" class="btn" id="a2copy">줄 복사</button></div>
+    </div>
+  </section>
+
+  <section class="act">
+    <h2>2. 활동 4·5 응답 확인</h2>
+    <p>활동 4·5 응답 시트에서 <b>머리글 행부터 모든 열</b>을 선택해 복사하고 붙여 넣습니다. 같은 학번은 마지막 제출을 씁니다.</p>
+    <div class="tools"><label><b>마감 시각</b> <input type="datetime-local" id="dl"></label></div>
+    <textarea class="big" id="a4in" placeholder="응답 시트를 붙여 넣습니다"></textarea>
+    <div class="tools" style="margin-top:8px"><button type="button" class="btn main" id="a4go">읽기</button><button type="button" class="btn" id="a4copy" disabled>표 복사하기</button><div class="say" id="a4say"></div></div>
+    <div class="scroll" id="a4tbl" hidden></div>
+  </section>
+
+  <section class="act">
+    <h2>3. 익명으로 내보내기</h2>
+    <p>학번, 이름, 이메일을 지우고 번호만 붙인 글을 만듭니다. 이 글만 Claude에게 줍니다. 번호와 학번의 짝은 이 컴퓨터에만 저장되니 [짝표 내려받기]로 따로 보관합니다.</p>
+    <div class="tools"><button type="button" class="btn main" id="anGo">내보내기</button><button type="button" class="btn" id="anCopy" disabled>글 복사</button><button type="button" class="btn" id="anCsv" disabled>짝표 내려받기</button><div class="say" id="anSay"></div></div>
+    <p class="small">보내기 전에 코드 주석이나 노드 이름에 학생 실명이 남아 있는지 훑어봅니다. 알고 있는 학생 이름은 ○○으로 바꿉니다. 각 번호의 [메모] 아래에 수업 중 관찰한 내용을 한 줄씩 써 넣을 수 있습니다.</p>
+    <textarea class="big code" id="anOut" style="height:260px"></textarea>
+  </section>
+
+  <section class="act">
+    <h2>4. 피드백 붙여넣기</h2>
+    <p>Claude가 준 번호별 피드백·정답 코드·세특 초안을 붙여 넣습니다. 다른 컴퓨터라면 먼저 짝표를 불러옵니다.</p>
+    <div class="tools"><label class="btn">짝표 불러오기<input type="file" id="mapFile" accept=".csv,text/csv" hidden></label><div class="say" id="mapSay"></div></div>
+    <textarea class="big" id="fbIn" placeholder="===공통 정답 코드=== / ===번호 1=== 형식의 글을 붙여 넣습니다"></textarea>
+    <div class="tools" style="margin-top:8px"><button type="button" class="btn main" id="fbRead">읽기</button><button type="button" class="btn" id="setCopy" disabled>세특 표 복사</button><div class="say" id="fbTSay"></div></div>
+    <div class="scroll" id="fbTbl" hidden></div>
+    <h3>피드백 줄 만들기</h3>
+    <p>공개 코드(영문과 숫자 8자리 이상)를 넣고 줄을 만듭니다. index.html에서 <code>const FEEDBACK =</code>로 시작하는 줄을 이 줄로 바꾸고 커밋합니다. 세특은 넣지 않습니다.</p>
+    <div class="tools"><label><b>공개 코드</b> <input type="text" id="openCode" style="width:180px" autocomplete="off"></label><button type="button" class="btn main" id="fbMake" disabled>피드백 줄 만들기</button><div class="say" id="fbMSay"></div></div>
+    <textarea class="big code" id="fbOutLine" readonly style="height:90px"></textarea>
+  </section>
+
+  <section class="act">
+    <h2>비밀번호 바꾸기</h2>
+    <p>새 비밀번호를 넣으면 바꿀 한 줄이 나옵니다. index.html 위쪽의 <code>pw:</code> 줄을 이 줄로 바꿉니다.</p>
+    <div class="tools"><input type="text" id="newPw" autocomplete="off"><button type="button" class="btn" id="newPwGo">새 비밀번호 줄 만들기</button></div>
+    <textarea class="big code" id="newPwOut" readonly style="height:60px"></textarea>
+  </section>
+</div>
+</main>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const KEY = 'tree-ws-2026-ds-tree1-a4', TKEY = 'tree-ws-2026-ds-tree1-a4-teacher', NH = 48;
+const MEAL = '급식(밥, 국(미역국), 반찬(김치, 계란말이))';
+const STEPS = [
+  { t: '4-1. 내 트리를 리스트로 만듭니다.', ph: 'root = [...]\nchild1 = [...]\nchild2 = [...]\nchild3 = [...]' },
+  { t: '4-2. append로 자식을 하나 더하고 print로 확인합니다.', ph: '어느 리스트에 더할지 정하고, 더한 리스트를 print로 출력합니다.' },
+  { t: '4-3. remove로 자식을 하나 빼고 print로 확인합니다.', ph: '어느 리스트에서 뺄지 정하고, 뺀 리스트를 print로 출력합니다.' },
+  { t: '4-4. for로 루트의 자식을 모두 보여 줍니다.', ph: 'for 이름 in root:\n    print(...)' },
+  { t: '4-5. if로 리프인지 확인합니다.', ph: 'if len(리스트) == 0:\n    print(...)\nelse:\n    print(...)' }
+];
+const fresh = () => ({ sid: '', name: '', src: '', orig: '', b: {}, tTries: 0, tOk: false, fail: '', oldB: null, tree: null, treeText: '', steps: STEPS.map(() => ({ code: '', ok: false, tries: 0 })), at: '' });
+let S = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장할 수 없는 브라우저 */ } };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+const norm = s => String(s == null ? '' : s).normalize('NFKC').replace(/\s+/g, '');
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const svgEl = (tag, cls) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); if (cls) e.setAttribute('class', cls); return e; };
+const pen = document.createElement('canvas').getContext('2d');
+const widthOf = t => { pen.font = "700 17px 'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif"; return Math.min(260, Math.max(100, Math.ceil(pen.measureText(t || '').width) + 40)); };
+const SIDE = { t: '위쪽', r: '오른쪽', b: '아래쪽', l: '왼쪽' };
+const clone = o => JSON.parse(JSON.stringify(o));
+/* 받침 따라 조사 */
+const lastCh = s => { s = String(s); const c = s.charCodeAt(s.length - 1); if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 ? 1 : 0; if (/[0136780]$/.test(s)) return 1; if (/[lmnr]$/i.test(s)) return 1; return 0; };
+const J = (s, a, b) => s + (lastCh(s) ? a : b);
+const past = n => n + (lastCh(String(n)) ? '이었습니다' : '였습니다');
+const ORD = ['첫 번째', '두 번째', '세 번째', '네 번째', '다섯 번째'];
+const b64e = s => btoa(unescape(encodeURIComponent(s)));
+const b64d = s => decodeURIComponent(escape(atob(s)));
+
+/* ---------- 트리 글 ↔ 구조 ---------- */
+// "급식(밥, 국(미역국))" → {t, kids}
+function parseTreeText(s) {
+  let i = 0; s = String(s || '').trim();
+  function node() {
+    let t = ''; while (i < s.length && !'(),'.includes(s[i])) t += s[i++];
+    const o = { t: t.trim(), kids: [] };
+    if (s[i] === '(') { i++; for (;;) { o.kids.push(node()); if (s[i] === ',') { i++; continue; } if (s[i] === ')') { i++; break; } break; } }
+    return o;
+  }
+  return node();
+}
+const treeToText = o => o.t + (o.kids.length ? '(' + o.kids.map(treeToText).join(', ') + ')' : '');
+function treeStats(o) {
+  const names = [], leaves = []; let h = 0;
+  (function go(x, d) { names.push(norm(x.t)); h = Math.max(h, d); if (!x.kids.length) leaves.push(x.t); x.kids.forEach(k => go(k, d + 1)); })(o, 1);
+  return { height: h, rootDeg: o.kids.length, leaves, names, n: names.length };
+}
+function condList(st) {
+  const r = [];
+  if (st.names.some(x => !x)) r.push({ now: '이름이 빈 노드가 있습니다. 이름을 씁니다.', past: '이름이 빈 노드가 있었습니다', k: '이름' });
+  else if (new Set(st.names).size !== st.n) r.push({ now: '이름이 같은 노드가 있습니다. 이름을 다르게 씁니다.', past: '이름이 같은 노드가 있었습니다', k: '이름' });
+  if (st.height !== 3) r.push({ now: `높이가 ${st.height}입니다. 3이 되어야 합니다.`, past: '높이가 ' + past(st.height), k: '높이' });
+  if (st.rootDeg !== 3) r.push({ now: `루트의 차수가 ${st.rootDeg}입니다. 3이 되어야 합니다.`, past: '루트의 차수가 ' + past(st.rootDeg), k: '루트의 차수' });
+  if (st.leaves.length !== 4) r.push({ now: `리프가 ${st.leaves.length}개입니다. 4개가 되어야 합니다.`, past: `리프가 ${st.leaves.length}개였습니다`, k: '리프' });
+  return r;
+}
+// 구조 → 판 데이터 (자동 배치)
+function layoutTree(o, W, H) {
+  const nodes = [], edges = []; let id = 1, li = 0;
+  const st = treeStats(o), nl = Math.max(1, st.leaves.length), slot = W / nl, top = 52, dy = st.height > 1 ? Math.min(112, (H - 104) / (st.height - 1)) : 0;
+  (function place(x, lvl) {
+    const me = { id: id++, t: x.t, x: 0, y: Math.round(top + lvl * dy) }; nodes.push(me);
+    if (!x.kids.length) { me.x = Math.round(slot * (li + 0.5)); li++; }
+    else { const ks = x.kids.map(k => place(k, lvl + 1)); me.x = Math.round((ks[0].x + ks[ks.length - 1].x) / 2); ks.forEach(k => edges.push({ a: me.id, as: 'b', b: k.id, bs: 't' })); }
+    return me;
+  })(o, 0);
+  return { nodes, edges, seq: id };
+}
+// "트리가 아님 / 노드: a, b / 간선: a-b" → 판 데이터
+function layoutBroken(s, W, H) {
+  const m = s.match(/노드:\s*(.*?)\s*\/\s*간선:\s*(.*)$/); if (!m) return { nodes: [], edges: [], seq: 1 };
+  const names = m[1].split(',').map(x => x.trim()).map(x => x === '(빈칸)' ? '' : x);
+  const idx = t => names.indexOf(t), adj = names.map(() => []), es = [];
+  if (m[2].trim() !== '없음') for (const p of m[2].split(',')) { const k = p.indexOf('-'); if (k < 0) continue; const a = idx(p.slice(0, k).trim()), b = idx(p.slice(k + 1).trim()); if (a < 0 || b < 0 || a === b) continue; es.push([a, b]); adj[a].push(b); adj[b].push(a); }
+  const lv = names.map(() => -1); if (names.length) { lv[0] = 0; const q = [0]; while (q.length) { const u = q.shift(); for (const v of adj[u]) if (lv[v] < 0) { lv[v] = lv[u] + 1; q.push(v); } } }
+  let mx = Math.max(0, ...lv); lv.forEach((v, i) => { if (v < 0) lv[i] = mx + 1; }); mx = Math.max(0, ...lv);
+  const dy = mx ? Math.min(112, (H - 104) / mx) : 0, rows = {};
+  lv.forEach((v, i) => (rows[v] = rows[v] || []).push(i));
+  const nodes = names.map((t, i) => { const r = rows[lv[i]], k = r.indexOf(i); return { id: i + 1, t, x: Math.round(W / r.length * (k + 0.5)), y: Math.round(52 + lv[i] * dy) }; });
+  const edges = es.map(([a, b]) => lv[a] === lv[b] ? { a: a + 1, as: nodes[a].x < nodes[b].x ? 'r' : 'l', b: b + 1, bs: nodes[a].x < nodes[b].x ? 'l' : 'r' } : lv[a] < lv[b] ? { a: a + 1, as: 'b', b: b + 1, bs: 't' } : { a: b + 1, as: 'b', b: a + 1, bs: 't' });
+  return { nodes, edges, seq: names.length + 1 };
+}
+
+/* ---------- 점을 이어 그리는 판 (활동지와 같은 양식) ---------- */
+class Board {
+  constructor(host) {
+    this.key = host.dataset.board; this.undo = []; this.sel = null; this.edit = null; this.link = null; this.drag = null; this.placing = false;
+    const tools = el('div', 'tools');
+    this.bAdd = el('button', 'btn main', '+ 노드'); this.bUndo = el('button', 'btn', '되돌리기');
+    for (const b of [this.bAdd, this.bUndo]) { b.type = 'button'; tools.append(b); }
+    this.msg = el('div', 'say'); this.msg.setAttribute('role', 'status'); tools.append(this.msg);
+    this.el = el('div', 'board'); this.el.style.height = (host.dataset.h || 420) + 'px';
+    this.svg = svgEl('svg'); this.el.append(this.svg); host.replaceChildren(tools, this.el);
+    this.bAdd.addEventListener('click', e => e.detail === 0 ? this.addFree() : this.setPlacing(!this.placing));
+    this.bUndo.addEventListener('click', () => this.back());
+    this.el.addEventListener('pointerdown', e => this.down(e));
+    this.el.addEventListener('click', e => this.click(e));
+    window.addEventListener('pointermove', e => this.move(e));
+    window.addEventListener('pointerup', e => this.up(e));
+    window.addEventListener('pointercancel', () => { this.drag = null; this.unlink(); });
+    this.el.addEventListener('keydown', e => this.keys(e));
+    this.draw();
+  }
+  get d() { return S.b[this.key] || (S.b[this.key] = { nodes: [], edges: [], seq: 1 }); }
+  say(t) { this.msg.textContent = t || ''; }
+  snap() { this.undo.push(JSON.stringify(this.d)); if (this.undo.length > 80) this.undo.shift(); this.bUndo.disabled = false; }
+  back() { if (!this.undo.length) return; S.b[this.key] = JSON.parse(this.undo.pop()); this.reset(); this.draw(); this.changed(); this.say('한 단계 되돌렸습니다.'); }
+  reset() { this.sel = this.edit = this.link = this.drag = null; this.setPlacing(false); }
+  changed() { save(); $('#treeChecks').replaceChildren(); }
+  node(id) { return this.d.nodes.find(n => n.id === id); }
+  pt(e) { const r = this.el.getBoundingClientRect(); return { x: e.clientX - r.left - this.el.clientLeft, y: e.clientY - r.top - this.el.clientTop }; }
+  clamp(n) { const w = widthOf(n.t) / 2 + 10, W = this.el.clientWidth || 900, H = this.el.clientHeight || 420; n.x = Math.round(Math.max(w, Math.min(W - w, n.x))); n.y = Math.round(Math.max(NH / 2 + 12, Math.min(H - NH / 2 - 12, n.y))); }
+  dot(n, s) { const w = widthOf(n.t) / 2, h = NH / 2; return s === 't' ? [n.x, n.y - h] : s === 'b' ? [n.x, n.y + h] : s === 'l' ? [n.x - w, n.y] : [n.x + w, n.y]; }
+  near(n, p) { return Object.keys(SIDE).map(s => { const [x, y] = this.dot(n, s); return [Math.hypot(x - p.x, y - p.y), s]; }).sort((a, b) => a[0] - b[0])[0][1]; }
+  setPlacing(on) {
+    this.placing = on; this.bAdd.setAttribute('aria-pressed', on); this.bAdd.textContent = on ? '그만두기' : '+ 노드'; this.el.style.cursor = on ? 'copy' : '';
+    if (on) { this.unlink(); this.stopEdit(); this.say('노드를 놓을 자리를 누릅니다.'); } else this.say('');
+  }
+  add(x, y) { this.snap(); const n = { id: this.d.seq++, x, y, t: '' }; this.clamp(n); this.d.nodes.push(n); this.setPlacing(false); this.draw(); this.changed(); this.startEdit(n.id, true); this.say('이름을 쓰고 엔터를 칩니다.'); }
+  addFree() { const k = this.d.nodes.length; this.add(80 + (k % 6) * 150, 50 + Math.floor(k / 6) * 90); }
+  remove(id) { this.snap(); this.d.nodes = this.d.nodes.filter(n => n.id !== id); this.d.edges = this.d.edges.filter(e => e.a !== id && e.b !== id); this.sel = this.edit = this.link = null; this.draw(); this.changed(); this.say('노드를 지웠습니다.'); }
+  cut(i) { this.snap(); this.d.edges.splice(i, 1); this.draw(); this.changed(); this.say('간선을 지웠습니다. 잘못 눌렀으면 [되돌리기]를 누릅니다.'); }
+  connect(id, side) {
+    const L = this.link; this.link = null;
+    if (this.d.edges.some(e => (e.a === L.id && e.b === id) || (e.b === L.id && e.a === id))) { this.draw(); this.say('두 노드는 이미 이어져 있습니다.'); return; }
+    this.snap(); this.d.edges.push({ a: L.id, as: L.side, b: id, bs: side }); this.draw(); this.changed(); this.say('간선을 이었습니다.');
+  }
+  unlink(t) { if (!this.link) return; this.link = null; this.el.classList.remove('linking'); $$('.dot.on', this.el).forEach(x => x.classList.remove('on')); this.rubber(); if (t != null) this.say(t); }
+  select(id) { this.sel = id; $$('.node', this.el).forEach(x => x.classList.toggle('sel', +x.dataset.id === id)); }
+  startEdit(id, isNew) {
+    this.stopEdit(); const box = $(`.node[data-id="${id}"]`, this.el), inp = box && $('input', box); if (!inp) return;
+    this.edit = id; this.before = isNew ? null : JSON.stringify(this.d); this.select(id); box.classList.add('edit'); inp.readOnly = false; inp.tabIndex = 0; inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+  }
+  stopEdit() {
+    if (this.edit == null) return; const box = $(`.node[data-id="${this.edit}"]`, this.el); this.edit = null;
+    if (box) { box.classList.remove('edit'); const i = $('input', box); i.readOnly = true; if (document.activeElement === i) i.blur(); }
+    if (this.before && this.before !== JSON.stringify(this.d)) { this.undo.push(this.before); this.bUndo.disabled = false; } this.before = null;
+  }
+  down(e) {
+    this.skip = false;
+    if (e.button > 0 || this.placing) return;
+    const dot = e.target.closest('.dot'), box = e.target.closest('.node'), id = box && +box.dataset.id;
+    if (e.target.closest('.del')) return;
+    if (dot) {
+      this.stopEdit(); const side = dot.dataset.s;
+      if (this.link && this.link.id !== id) { this.connect(id, side); this.skip = true; return; }
+      if (this.link && this.link.side === side) { this.unlink('잇기를 그만두었습니다.'); this.skip = true; return; }
+      this.unlink(); this.begin(id, side, this.pt(e), dot); return;
+    }
+    if (box) {
+      if (this.link) { if (this.link.id !== id) this.connect(id, this.near(this.node(id), this.pt(e))); else this.unlink('잇기를 그만두었습니다.'); return; }
+      if (this.edit === id) return;
+      this.stopEdit(); const n = this.node(id); this.select(id); this.drag = { id, p: this.pt(e), x: n.x, y: n.y, moved: false }; return;
+    }
+    this.stopEdit(); this.unlink('잇기를 그만두었습니다.'); this.select(null);
+  }
+  begin(id, side, p, dot) { this.link = { id, side, p, held: true, moved: false }; this.select(id); this.el.classList.add('linking'); dot.classList.add('on'); this.say('이을 노드의 점을 누릅니다.'); }
+  move(e) {
+    if (this.drag) {
+      const g = this.drag, p = this.pt(e), dx = p.x - g.p.x, dy = p.y - g.p.y;
+      if (!g.moved && Math.hypot(dx, dy) < 6) return;
+      if (!g.moved) { g.moved = true; this.snap(); $(`.node[data-id="${g.id}"]`, this.el).classList.add('drag'); }
+      const n = this.node(g.id); n.x = g.x + dx; n.y = g.y + dy; this.clamp(n); this.place(); return;
+    }
+    if (this.link) { const p = this.pt(e); if (this.link.held && Math.hypot(p.x - this.link.p.x, p.y - this.link.p.y) > 10) this.link.moved = true; this.rubber(p); }
+  }
+  up(e) {
+    if (this.drag) { const g = this.drag; this.drag = null; const box = $(`.node[data-id="${g.id}"]`, this.el); if (box) box.classList.remove('drag'); if (g.moved) this.changed(); else this.startEdit(g.id); return; }
+    if (this.link && this.link.held) {
+      this.link.held = false; if (!this.link.moved) return;
+      const at = document.elementFromPoint(e.clientX, e.clientY), box = at && at.closest('.node'), id = box && this.el.contains(box) ? +box.dataset.id : null;
+      if (id != null && id !== this.link.id) { const dt = at.closest('.dot'); this.connect(id, dt ? dt.dataset.s : this.near(this.node(id), this.pt(e))); } else this.unlink('점에서 점까지 잇습니다. 다시 해 봅니다.');
+      this.skip = true;
+    }
+  }
+  click(e) {
+    if (this.placing) { if (e.target.closest('.node')) this.say('빈 자리를 누릅니다.'); else { const p = this.pt(e); this.add(p.x, p.y); } return; }
+    const del = e.target.closest('.del'); if (del) { this.remove(+del.parentNode.dataset.id); return; }
+    const dot = e.target.closest('.dot');
+    if (dot && e.detail === 0) { const id = +dot.parentNode.dataset.id, s = dot.dataset.s; if (this.link && this.link.id !== id) this.connect(id, s); else if (this.link) this.unlink('잇기를 그만두었습니다.'); else { this.begin(id, s, { x: 0, y: 0 }, dot); this.link.held = false; } return; }
+    if (this.skip) { this.skip = false; return; }
+    const hit = e.target.closest('.ehit'); if (hit) this.cut(+hit.dataset.i);
+  }
+  keys(e) {
+    if (e.key === 'Escape') { this.unlink('잇기를 그만두었습니다.'); if (this.placing) this.setPlacing(false); return; }
+    const box = e.target.closest('.node'); if (!box || e.target !== box) return; const n = this.node(+box.dataset.id), k = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key];
+    if (k) { e.preventDefault(); this.snap(); n.x += k[0]; n.y += k[1]; this.clamp(n); this.place(); this.changed(); }
+    else if (e.key === 'Enter') { e.preventDefault(); this.startEdit(n.id); }
+    else if (e.key === 'Delete') { e.preventDefault(); this.remove(n.id); }
+  }
+  draw() {
+    $$('.node', this.el).forEach(x => x.remove()); this.svg.replaceChildren(); this.el.classList.remove('linking'); this.bUndo.disabled = !this.undo.length;
+    this.d.edges.forEach((ed, i) => { const g = svgEl('g', 'edge'), a = svgEl('line', 'eline'), b = svgEl('line', 'ehit'); b.dataset.i = i; const t = svgEl('title'); t.textContent = '누르면 간선이 지워집니다'; b.append(t); g.append(a, b); this.svg.append(g); });
+    this.rub = svgEl('line', 'rubber'); this.rub.style.display = 'none'; this.svg.append(this.rub);
+    for (const n of this.d.nodes) {
+      const box = el('div', 'node' + (n.id === this.sel ? ' sel' : '')); box.dataset.id = n.id; box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '노드 ' + (n.t || '이름 없음'));
+      const inp = el('input'); inp.value = n.t; inp.placeholder = '이름'; inp.maxLength = 24; inp.readOnly = true; inp.tabIndex = -1; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', '노드 이름');
+      inp.addEventListener('input', () => { n.t = inp.value; box.setAttribute('aria-label', '노드 ' + (n.t || '이름 없음')); this.clamp(n); this.place(); this.changed(); });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); this.stopEdit(); this.say(''); } });
+      inp.addEventListener('blur', () => { if (this.edit === n.id) this.stopEdit(); });
+      const del = el('button', 'del', '×'); del.type = 'button'; del.tabIndex = -1; del.setAttribute('aria-label', '이 노드 지우기');
+      box.append(inp);
+      for (const s of Object.keys(SIDE)) { const b = el('button', 'dot'); b.type = 'button'; b.dataset.s = s; b.setAttribute('aria-label', SIDE[s] + ' 점'); box.append(b); }
+      box.append(del); this.el.append(box);
+    }
+    this.place();
+  }
+  place() {
+    for (const n of this.d.nodes) {
+      const box = $(`.node[data-id="${n.id}"]`, this.el); if (!box) continue; const w = widthOf(n.t); box.style.left = n.x + 'px'; box.style.top = n.y + 'px'; box.style.width = w + 'px';
+      const iw = w - 6, ih = NH - 6, pos = { t: [iw / 2, -1.5], b: [iw / 2, ih + 1.5], l: [-1.5, ih / 2], r: [iw + 1.5, ih / 2] };
+      $$('.dot', box).forEach(b => { b.style.left = pos[b.dataset.s][0] + 'px'; b.style.top = pos[b.dataset.s][1] + 'px'; });
+    }
+    $$('g.edge', this.svg).forEach((g, i) => { const e = this.d.edges[i], [x1, y1] = this.dot(this.node(e.a), e.as), [x2, y2] = this.dot(this.node(e.b), e.bs); for (const l of $$('line', g)) { l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); } });
+  }
+  rubber(p) { if (!this.rub) return; if (!this.link || !p) { this.rub.style.display = 'none'; return; } const [x, y] = this.dot(this.node(this.link.id), this.link.side); this.rub.style.display = ''; this.rub.setAttribute('x1', x); this.rub.setAttribute('y1', y); this.rub.setAttribute('x2', p.x); this.rub.setAttribute('y2', p.y); }
+}
+
+/* 판 데이터를 살펴봅니다 (활동지와 같은 규칙: 위에 있는 노드가 부모) */
+function look(d) {
+  d = d || { nodes: [], edges: [] };
+  const by = new Map(d.nodes.map(n => [n.id, n])), kids = new Map(d.nodes.map(n => [n.id, []])), par = new Map(d.nodes.map(n => [n.id, []])), nb = new Map(d.nodes.map(n => [n.id, []]));
+  let flat = false;
+  for (const e of d.edges) {
+    const a = by.get(e.a), b = by.get(e.b); if (!a || !b) continue; nb.get(a.id).push(b.id); nb.get(b.id).push(a.id);
+    if (Math.abs(a.y - b.y) < 30) { flat = true; continue; }
+    const [u, l] = a.y < b.y ? [a, b] : [b, a]; kids.get(u.id).push(l); par.get(l.id).push(u);
+  }
+  for (const k of kids.values()) k.sort((p, q) => p.x - q.x);
+  const seen = new Set(); if (d.nodes.length) { const st = [d.nodes[0].id]; while (st.length) { const i = st.pop(); if (seen.has(i)) continue; seen.add(i); st.push(...nb.get(i)); } }
+  const n = d.nodes.length, joined = n > 0 && seen.size === n, two = d.nodes.some(x => par.get(x.id).length > 1), tree = n > 1 && joined && !flat && !two && d.edges.length === n - 1;
+  const root = tree ? d.nodes.find(x => !par.get(x.id).length) : null;
+  const obj = x => ({ t: x.t.trim(), kids: kids.get(x.id).map(obj) });
+  const shape = !n ? '아직 그리지 않았습니다. 노드를 놓고 잇습니다.' : n === 1 ? '노드를 더 놓고 잇습니다.' : flat ? '옆으로 나란히 이어진 노드가 있습니다. 부모를 더 위에 놓습니다.' : two ? '부모가 둘인 노드가 있습니다.' : !joined ? '이어지지 않은 노드가 있습니다.' : '한 바퀴 돌아오는 길이 있습니다.';
+  return { tree, shape, obj: tree ? obj(root) : null };
+}
+
+/* 작은 트리 그림 */
+function drawMini(svg, d) {
+  svg.replaceChildren(); if (!d || !d.nodes.length) return;
+  const xs = d.nodes.map(n => n.x), ys = d.nodes.map(n => n.y), pad = 70;
+  const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - 34, y1 = Math.max(...ys) + 34;
+  svg.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  const by = new Map(d.nodes.map(n => [n.id, n]));
+  for (const e of d.edges) { const a = by.get(e.a), b = by.get(e.b); if (!a || !b) continue; const l = svgEl('line'); l.setAttribute('x1', a.x); l.setAttribute('y1', a.y); l.setAttribute('x2', b.x); l.setAttribute('y2', b.y); l.setAttribute('stroke', '#1E2B3A'); l.setAttribute('stroke-width', 3); svg.append(l); }
+  for (const n of d.nodes) {
+    const w = widthOf(n.t), r = svgEl('rect'); r.setAttribute('x', n.x - w / 2); r.setAttribute('y', n.y - 22); r.setAttribute('width', w); r.setAttribute('height', 44); r.setAttribute('rx', 8); r.setAttribute('fill', '#fff'); r.setAttribute('stroke', '#1E2B3A'); r.setAttribute('stroke-width', 3);
+    const t = svgEl('text'); t.setAttribute('x', n.x); t.setAttribute('y', n.y + 6); t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', 17); t.setAttribute('font-weight', 700); t.setAttribute('fill', '#1E2B3A'); t.textContent = n.t || '(빈칸)';
+    svg.append(r, t);
+  }
+}
+
+/* ================= 코드 읽기와 실행 (이번 활동에 쓰는 파이썬만) ================= */
+class CodeErr { constructor(line, msg) { this.line = line; this.msg = msg; } }
+const ID = '[A-Za-z_][A-Za-z0-9_]*';
+function prep(src) {
+  src = String(src || '').normalize('NFKC').replace(/\r/g, '').replace(/\t/g, '    ').replace(/[“”„‟″]/g, '"').replace(/[‘’′]/g, "'");
+  return src.split('\n').map((raw, i) => {
+    let t = '', q = null;
+    for (const c of raw) { if (q) { if (c === q) q = null; t += c; continue; } if (c === '"' || c === "'") { q = c; t += c; continue; } if (c === '#') break; t += c; }
+    return { n: i + 1, ind: (t.match(/^ */) || [''])[0].length, text: t.trim() };
+  }).filter(l => l.text);
+}
+function splitTop(s, line) {
+  const out = []; let cur = '', q = null, dep = 0;
+  for (const c of s) {
+    if (q) { cur += c; if (c === q) q = null; continue; }
+    if (c === '"' || c === "'") { q = c; cur += c; continue; }
+    if ('([{'.includes(c)) dep++; if (')]}'.includes(c)) dep--;
+    if (c === ',' && dep === 0) { out.push(cur.trim()); cur = ''; continue; }
+    cur += c;
+  }
+  if (q) throw new CodeErr(line, '따옴표가 짝이 맞는지 봅니다.');
+  out.push(cur.trim()); return out;
+}
+function balance(t, line) {
+  let q = null; const st = [], pair = { ')': '(', ']': '[' };
+  for (const c of t) {
+    if (q) { if (c === q) q = null; continue; }
+    if (c === '"' || c === "'") { q = c; continue; }
+    if (c === '(' || c === '[') st.push(c);
+    if (c === ')' || c === ']') { if (st.pop() !== pair[c]) throw new CodeErr(line, '괄호 짝이 맞는지 봅니다. 담을 때는 [ ], 일을 시킬 때는 ( )입니다.'); }
+  }
+  if (q) throw new CodeErr(line, '따옴표가 짝이 맞는지 봅니다.');
+  if (st.length) throw new CodeErr(line, '괄호 짝이 맞는지 봅니다. 닫는 괄호가 빠졌습니다.');
+}
+function strLit(s, line) {
+  const m = s.match(/^"([^"]*)"$/) || s.match(/^'([^']*)'$/);
+  if (m) return m[1];
+  if (/^(["'])[^"']*\1\s*["']/.test(s)) throw new CodeErr(line, '이름과 이름 사이에 쉼표(,)를 넣습니다.');
+  if (/^["']/.test(s)) throw new CodeErr(line, '따옴표가 짝이 맞는지 봅니다.');
+  if (new RegExp('^' + ID + '$').test(s) || /^[가-힣]/.test(s)) throw new CodeErr(line, `이름은 따옴표로 감쌉니다: "${s}"`);
+  throw new CodeErr(line, `이 값을 읽을 수 없습니다: ${s}`);
+}
+function argExpr(s, line) {
+  if (/^["']/.test(s)) return { k: 'str', v: strLit(s, line) };
+  let m = s.match(new RegExp('^len\\s*\\(\\s*(' + ID + ')\\s*\\)$')); if (m) return { k: 'len', name: m[1] };
+  if (new RegExp('^' + ID + '$').test(s)) return { k: 'name', name: s };
+  if (/^\d+$/.test(s)) return { k: 'str', v: s };
+  if (/^[가-힣]/.test(s)) throw new CodeErr(line, `글자는 따옴표로 감쌉니다: "${s}"`);
+  throw new CodeErr(line, `print 안의 "${s}"${'을'} 읽을 수 없습니다.`);
+}
+function simple(l) {
+  const t = l.text, n = l.n;
+  if (/^for\b/.test(t)) {
+    if (!/:$/.test(t)) throw new CodeErr(n, 'for 줄 끝에 콜론(:)을 씁니다.');
+    const m = t.match(new RegExp('^for\\s+(' + ID + ')\\s+in\\s+(' + ID + ')\\s*:$'));
+    if (!m) throw new CodeErr(n, 'for 줄은 "for 이름 in root:" 모양으로 씁니다.');
+    return { k: 'for', v: m[1], it: m[2], n };
+  }
+  if (/^elif\b/.test(t)) throw new CodeErr(n, '이번 활동에서는 elif를 쓰지 않습니다. if와 else만 씁니다.');
+  if (/^if\b/.test(t)) {
+    if (!/:$/.test(t)) throw new CodeErr(n, 'if 줄 끝에 콜론(:)을 씁니다.');
+    const m = t.match(new RegExp('^if\\s*\\(?\\s*len\\s*\\(\\s*(' + ID + ')\\s*\\)\\s*==\\s*0\\s*\\)?\\s*:$'));
+    if (!m) { if (/[^=!<>]=[^=]/.test(t.replace(/==/g, ''))) throw new CodeErr(n, '같은지 볼 때는 =를 두 번(==) 씁니다.'); throw new CodeErr(n, 'if 줄은 "if len(리스트) == 0:" 모양으로 씁니다.'); }
+    return { k: 'if', name: m[1], n };
+  }
+  if (/^else\b/.test(t)) { if (!/^else\s*:$/.test(t)) throw new CodeErr(n, 'else 끝에 콜론(:)을 씁니다. else 뒤에는 조건을 쓰지 않습니다.'); return { k: 'else', n }; }
+  balance(t, n);
+  if (/^print\b/.test(t)) {
+    if (/^print\s*\[/.test(t)) throw new CodeErr(n, 'print 뒤에는 소괄호 ( )를 씁니다.');
+    const m = t.match(/^print\s*\((.*)\)$/); if (!m) throw new CodeErr(n, 'print 뒤에는 소괄호 ( )를 씁니다. 예: print(child1)');
+    const args = m[1].trim() ? splitTop(m[1], n).map(a => argExpr(a, n)) : [];
+    return { k: 'print', args, n };
+  }
+  let m = t.match(new RegExp('^(' + ID + ')\\s*\\.\\s*(' + ID + ')\\s*(.*)$'));
+  if (m) {
+    const [, name, meth, rest] = m;
+    if (meth !== 'append' && meth !== 'remove') throw new CodeErr(n, '이번 활동에서는 append와 remove만 씁니다.');
+    if (/^\[/.test(rest)) throw new CodeErr(n, `${meth} 뒤에는 소괄호 ( )를 씁니다.`);
+    const a = rest.match(/^\((.*)\)$/); if (!a) throw new CodeErr(n, `${meth} 뒤에는 소괄호 ( )를 씁니다. 예: child1.${meth}("이름")`);
+    const parts = splitTop(a[1], n); if (parts.length !== 1 || !parts[0]) throw new CodeErr(n, `${meth} 안에는 이름 하나를 씁니다.`);
+    return { k: meth, name, v: strLit(parts[0], n), n };
+  }
+  m = t.match(new RegExp('^(' + ID + ')\\s*=(?!=)\\s*(.*)$'));
+  if (m) {
+    const [, name, rhs] = m;
+    if (!/^\[/.test(rhs)) { if (/^[({]/.test(rhs)) throw new CodeErr(n, '리스트는 대괄호 [ ]로 만듭니다.'); throw new CodeErr(n, '리스트는 [ ] 안에 이름을 담아 만듭니다.'); }
+    if (!/\]$/.test(rhs)) throw new CodeErr(n, '대괄호 [ ]가 짝이 맞는지 봅니다.');
+    const inner = rhs.slice(1, -1); let items = inner.trim() ? splitTop(inner, n) : [];
+    if (items.length && items[items.length - 1] === '') items.pop();
+    if (items.some(x => x === '')) throw new CodeErr(n, '쉼표(,)가 두 번 들어간 곳이 있습니다.');
+    return { k: 'assign', name, items: items.map(x => strLit(x, n)), n };
+  }
+  if (/^[A-Za-z_]/.test(t) && /=/.test(t) === false && /\[/.test(t)) throw new CodeErr(n, '이 줄을 읽을 수 없습니다. 괄호를 확인합니다.');
+  throw new CodeErr(n, '이 줄을 읽을 수 없습니다.');
+}
+function parse(src) {
+  const L = prep(src), out = []; let i = 0;
+  const body = h => { const b = []; while (i < L.length && L[i].ind > h.ind) { const s = simple(L[i]); if (s.k === 'for' || s.k === 'if' || s.k === 'else') throw new CodeErr(L[i].n, '이번 활동에서는 for와 if를 겹쳐 쓰지 않습니다.'); b.push(s); i++; } if (!b.length) throw new CodeErr(h.n, `${h.text.startsWith('for') ? 'for' : h.text.startsWith('if') ? 'if' : 'else'} 아래 줄은 들여쓰기 합니다. 줄 앞에 빈칸 네 개를 넣습니다.`); return b; };
+  while (i < L.length) {
+    const l = L[i];
+    if (l.ind > 0) throw new CodeErr(l.n, '들여쓰기가 필요 없는 줄입니다. 줄 앞의 빈칸을 지웁니다.');
+    const s = simple(l); i++;
+    if (s.k === 'else') throw new CodeErr(l.n, 'else 위에 if 줄이 있어야 합니다.');
+    if (s.k === 'for' || s.k === 'if') {
+      s.body = body(l);
+      if (s.k === 'if' && i < L.length && L[i].ind === 0 && /^else\b/.test(L[i].text)) { const e = L[i]; simple(e); i++; s.orelse = body(e); }
+    }
+    out.push(s);
+  }
+  return out;
+}
+const pyRepr = a => '[' + a.map(x => "'" + x + "'").join(', ') + ']';
+function exec(stmts, env) {
+  const out = [], ev = [], loc = {};
+  const get = (name, n) => { if (name in loc) return loc[name]; if (!(name in env)) throw new CodeErr(n, `"${name}"라는 리스트가 없습니다. 위에서 만든 이름(root, child1 …)을 씁니다.`); return env[name]; };
+  const getList = (name, n) => { const v = get(name, n); if (!Array.isArray(v)) throw new CodeErr(n, `"${name}"${'은(는)'} 리스트가 아닙니다.`); return v; };
+  const val = (a, n) => a.k === 'str' ? a.v : a.k === 'len' ? String(getList(a.name, n).length) : (v => Array.isArray(v) ? pyRepr(v) : v)(get(a.name, n));
+  const run = s => {
+    if (s.k === 'assign') { if (!/^(root|child[1-9])$/.test(s.name)) throw new CodeErr(s.n, '변수 이름은 root, child1, child2, child3으로 합니다.'); env[s.name] = [...s.items]; ev.push({ k: 'assign', name: s.name }); return; }
+    if (s.k === 'append') { getList(s.name, s.n).push(s.v); ev.push({ k: 'append', name: s.name, v: s.v }); return; }
+    if (s.k === 'remove') { const a = getList(s.name, s.n), i = a.indexOf(s.v); if (i < 0) throw new CodeErr(s.n, `${s.name}에 "${s.v}"${lastCh(s.v) ? '이' : '가'} 없어서 지울 수 없습니다. 실행하면 오류가 납니다.`); a.splice(i, 1); ev.push({ k: 'remove', name: s.name, v: s.v }); return; }
+    if (s.k === 'print') { out.push(s.args.map(a => val(a, s.n)).join(' ')); ev.push({ k: 'print', names: s.args.filter(a => a.k === 'name' || a.k === 'len').map(a => a.name) }); return; }
+    if (s.k === 'for') { const a = getList(s.it, s.n); ev.push({ k: 'for', s }); for (const x of [...a]) { loc[s.v] = x; s.body.forEach(run); } delete loc[s.v]; return; }
+    if (s.k === 'if') { const a = getList(s.name, s.n); ev.push({ k: 'if', s }); (a.length === 0 ? s.body : (s.orelse || [])).forEach(run); }
+  };
+  stmts.forEach(run);
+  return { out, ev, env };
+}
+function tryRun(src, env) {
+  try { const st = parse(src); return Object.assign(exec(st, env), { st }); }
+  catch (e) { if (e instanceof CodeErr) return { err: `${e.line}번째 줄: ${e.msg}` }; return { err: '코드를 읽을 수 없습니다.' }; }
+}
+const lists = env => Object.fromEntries(Object.entries(env).filter(([k]) => /^(root|child[1-9])$/.test(k)).map(([k, v]) => [k, [...v]]));
+const allNames = T => { const a = []; (function go(x) { a.push(norm(x.t)); x.kids.forEach(go); })(T); return a; };
+const bagDiff = (a, b) => { const c = [...b]; const extra = []; for (const x of a) { const i = c.indexOf(x); if (i >= 0) c.splice(i, 1); else extra.push(x); } return { extra, missing: c }; };
+// 단계별 상태: 앞 단계를 맞힌 뒤의 리스트들
+function stateBefore(k) {
+  let env = {};
+  for (let i = 0; i < k; i++) { const r = tryRun(S.steps[i].code, env); if (r.err) return null; env = lists(r.env); }
+  return env;
+}
+function checkStep(k, src) {
+  const T = S.tree, prev = stateBefore(k);
+  if (!src.trim()) return { ok: false, msg: '아직 코드를 쓰지 않았습니다.' };
+  if (!prev) return { ok: false, msg: '앞 단계를 먼저 맞힙니다.' };
+  const r = tryRun(src, clone(prev)); if (r.err) return { ok: false, msg: r.err };
+  const ev = r.ev, kinds = ev.map(e => e.k), res = (ok, msg) => ({ ok, msg, out: r.out });
+  const printedAfter = (name, idx) => ev.slice(idx + 1).some(e => e.k === 'print' && e.names.includes(name));
+  if (k === 0) {
+    if (kinds.some(x => x === 'append' || x === 'remove' || x === 'for' || x === 'if')) return res(false, '4-1에서는 리스트만 만듭니다.');
+    const env = r.env;
+    if (!env.root) return res(false, 'root = [ … ] 줄이 없습니다. 루트의 자식을 root에 담습니다.');
+    const want = T.kids.map(x => norm(x.t)), got = env.root.map(norm);
+    if (new Set(got).size !== got.length) return res(false, 'root에 같은 이름이 두 번 들어 있습니다.');
+    const d = bagDiff(got, want);
+    if (d.extra.length || d.missing.length) return res(false, `root에는 루트(${T.t})의 자식만 모두 담습니다.` + (d.missing.length ? ` 빠진 것: ${d.missing.join(', ')}.` : '') + (d.extra.length ? ` 더 들어간 것: ${d.extra.join(', ')}.` : ''));
+    for (let i = 0; i < T.kids.length; i++) {
+      const v = 'child' + (i + 1);
+      if (!env[v]) return res(false, `${J(v, '이', '가')} 없습니다. 자식이 없으면 ${v} = [] 로 씁니다.`);
+      const kid = T.kids.find(x => norm(x.t) === got[i]), w = kid.kids.map(x => norm(x.t)), g = env[v].map(norm);
+      const dd = bagDiff(g, w);
+      if (dd.extra.length || dd.missing.length || g.length !== w.length) return res(false, `${J(v, '은', '는')} root의 ${ORD[i]} 자식(${env.root[i]})의 자식을 담습니다.` + (w.length ? '' : ` ${env.root[i]}${lastCh(env.root[i]) ? '은' : '는'} 자식이 없으므로 ${v} = [] 입니다.`));
+    }
+    const extraVar = Object.keys(env).find(v => /^child\d+$/.test(v) && +v.slice(5) > T.kids.length);
+    if (extraVar) return res(false, `${J(extraVar, '은', '는')} 필요 없습니다. 루트의 자식은 ${T.kids.length}개입니다.`);
+    return res(true, '맞습니다.');
+  }
+  if (k === 1 || k === 2) {
+    const verb = k === 1 ? 'append' : 'remove', other = k === 1 ? 'remove' : 'append';
+    if (kinds.includes('for') || kinds.includes('if')) return res(false, `이번 단계에서는 ${verb}와 print만 씁니다.`);
+    if (kinds.includes(other)) return res(false, k === 1 ? '4-2에서는 append로 더하기만 합니다.' : '4-3에서는 remove로 빼기만 합니다.');
+    const ops = ev.map((e, i) => [e, i]).filter(([e]) => e.k === verb);
+    if (!ops.length) return res(false, k === 1 ? 'append로 자식을 하나 더합니다. 예: child2.append("이름")' : 'remove로 자식을 하나 뺍니다. 예: child1.remove("이름")');
+    if (ops.length > 1) return res(false, k === 1 ? '자식은 하나만 더합니다.' : '자식은 하나만 뺍니다.');
+    const [op, at] = ops[0], now = lists(r.env);
+    let changed = 0; for (const v of new Set([...Object.keys(prev), ...Object.keys(now)])) { const d = bagDiff(now[v] || [], prev[v] || []); changed += d.extra.length + d.missing.length; }
+    if (changed !== 1) return res(false, k === 1 ? '앞 단계의 리스트에서 하나만 더해져야 합니다. 리스트를 다시 만들지 않습니다.' : '앞 단계의 리스트에서 하나만 빠져야 합니다. 리스트를 다시 만들지 않습니다.');
+    if (k === 1) {
+      if (!norm(op.v)) return res(false, '빈 이름은 더하지 않습니다.');
+      const used = allNames(T).concat(Object.values(prev).flat().map(norm));
+      if (used.includes(norm(op.v))) return res(false, `"${op.v}"${lastCh(op.v) ? '은' : '는'} 이미 트리에 있는 이름입니다. 새 이름을 씁니다.`);
+    }
+    if (!printedAfter(op.name, at)) return res(false, `${verb} 다음 줄에 print(${op.name})로 바뀐 리스트를 출력해 확인합니다.`);
+    return res(true, '맞습니다.');
+  }
+  if (k === 3) {
+    if (kinds.includes('append') || kinds.includes('remove') || kinds.includes('assign')) return res(false, '4-4에서는 리스트를 바꾸지 않고 출력만 합니다.');
+    const fors = ev.filter(e => e.k === 'for').map(e => e.s);
+    if (!fors.length) return res(false, 'for 줄이 없습니다. 예: for name in root:');
+    const f = fors.find(s => s.it === 'root'); if (!f) return res(false, '반복할 대상은 root입니다. for 이름 in root: 로 씁니다.');
+    if (!f.body.some(s => s.k === 'print' && s.args.some(a => a.k === 'name' && a.name === f.v))) return res(false, `print 안에 ${f.v}${lastCh(f.v) ? '을' : '를'} 넣어 자식 이름이 하나씩 나오게 합니다.`);
+    if (f.body.some(s => s.k !== 'print')) return res(false, 'for 안에는 print만 씁니다.');
+    return res(true, '맞습니다.');
+  }
+  if (k === 4) {
+    if (kinds.includes('append') || kinds.includes('remove') || kinds.includes('assign')) return res(false, '4-5에서는 리스트를 바꾸지 않고 확인만 합니다.');
+    const ifs = ev.filter(e => e.k === 'if').map(e => e.s);
+    if (!ifs.length) return res(false, 'if 줄이 없습니다. 예: if len(child2) == 0:');
+    const f = ifs.find(s => s.orelse); if (!f) return res(false, 'else: 줄이 없습니다. 리프가 아닐 때 나올 말도 씁니다.');
+    if (!f.body.some(s => s.k === 'print') || !f.orelse.some(s => s.k === 'print')) return res(false, 'if 아래와 else 아래에 모두 print를 씁니다.');
+    if ([...f.body, ...f.orelse].some(s => s.k !== 'print')) return res(false, 'if와 else 안에는 print만 씁니다.');
+    return res(true, '맞습니다.');
+  }
+}
+
+/* ================= 학생 화면 ================= */
+let board = null;
+function showTree() {
+  $('#treeArea').hidden = false;
+  const host = $('[data-board="t4"]'); board = new Board(host);
+  $('#boardWrap').classList.toggle('locked', S.tOk);
+  $('#fixHow').hidden = S.tOk; $('#checkRow').hidden = S.tOk;
+  $('#treeGood').hidden = !S.tOk;
+  if (S.tOk) $('#treeGood').textContent = S.src === 'mine' && !S.fail ? '조건에 맞는 트리입니다. 이 트리로 코드를 씁니다.' : '급식 트리로 코드를 씁니다.';
+  tryLeft();
+  if (S.fail && S.oldB) { $('#oldTree').hidden = false; drawMini($('#oldSvg'), S.oldB); $('#oldMsg').textContent = '내 트리는 ' + S.fail + '. 이번에는 급식 트리로 코드를 연습합니다.'; }
+  else $('#oldTree').hidden = true;
+  if (S.tOk) showCode();
+}
+function tryLeft() { $('#tryLeft').textContent = S.tOk ? '' : `결과 확인 ${S.tTries}번 / 3번. 3번 안에 완성하지 못하면 급식 트리로 코드를 연습합니다.`; }
+function boardW() { return Math.max(600, ($('#boardWrap').clientWidth || 980) - 4); }
+function setMeal() { const W = boardW(); S.b.t4 = layoutTree(parseTreeText(MEAL), W, 420); S.tree = parseTreeText(MEAL); S.treeText = MEAL; S.tOk = true; }
+function loadTree() {
+  if (!/^\d{5}$/.test(S.sid.trim())) { $('#loadSay').textContent = '학번 5자리를 먼저 씁니다.'; $('#sid').focus(); return; }
+  if (!S.name.trim()) { $('#loadSay').textContent = '이름을 먼저 씁니다.'; $('#name').focus(); return; }
+  const raw = TREES[S.sid.trim()];
+  if (raw == null) { $('#notFound').hidden = false; $('#loadSay').textContent = ''; return; }
+  $('#notFound').hidden = true; $('#treeArea').hidden = false; S.src = 'mine'; S.orig = raw;
+  const W = boardW();
+  if (/^트리가 아님/.test(raw)) S.b.t4 = layoutBroken(raw, W, 420);
+  else if (/^\(그리지 않음\)/.test(raw) || !raw.trim()) S.b.t4 = { nodes: [], edges: [], seq: 1 };
+  else S.b.t4 = layoutTree(parseTreeText(raw), W, 420);
+  const L = look(S.b.t4), bad = L.tree ? condList(treeStats(L.obj)) : [1];
+  if (!bad.length) { S.tOk = true; S.tree = L.obj; S.treeText = treeToText(L.obj); }
+  lockWho(); save(); $('#loadSay').textContent = '내 트리를 불러왔습니다.'; showTree(); report();
+  if (!S.tOk) { $('#treeChecks').replaceChildren(); showChecks(L); }
+}
+function useMeal() {
+  if (!/^\d{5}$/.test(S.sid.trim()) || !S.name.trim()) { $('#loadSay').textContent = '학번 5자리와 이름을 먼저 씁니다.'; return; }
+  $('#notFound').hidden = true; S.src = 'none'; S.orig = ''; setMeal(); lockWho(); save(); $('#loadSay').textContent = '급식 트리를 불러왔습니다.'; showTree(); report();
+}
+function lockWho() { $('#sid').readOnly = true; $('#load').disabled = true; }
+function showChecks(L) {
+  const ul = $('#treeChecks'); ul.replaceChildren();
+  if (!L.tree) { ul.append(el('li', 'no', '트리 모양: ' + L.shape)); return []; }
+  const bad = condList(treeStats(L.obj)), keys = ['이름', '높이', '루트의 차수', '리프'];
+  for (const k of keys) { const b = bad.find(x => x.k === k); ul.append(el('li', b ? 'no' : 'ok', b ? b.now : (k === '이름' ? '이름: 맞습니다' : k === '높이' ? '높이 3: 맞습니다' : k === '리프' ? '리프 4개: 맞습니다' : '루트의 차수 3: 맞습니다'))); }
+  return bad;
+}
+function checkTree() {
+  if (board) board.stopEdit();
+  const L = look(S.b.t4), bad = L.tree ? condList(treeStats(L.obj)) : [{ past: /^아직/.test(L.shape) ? '트리를 그리지 않았습니다' : '트리 모양이 아니었습니다' }];
+  S.tTries++;
+  showChecks(L);
+  if (!bad.length) { S.tOk = true; S.tree = L.obj; S.treeText = treeToText(L.obj); save(); showTree(); report(); $('#codeArea').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (S.tTries >= 3) {
+    S.fail = bad.map(b => b.past).join('. '); S.oldB = clone(S.b.t4); setMeal(); save(); showTree(); report();
+    $('#treeChecks').replaceChildren(); return;
+  }
+  tryLeft(); save(); report();
+}
+
+function showCode() {
+  $('#codeArea').hidden = false; drawMini($('#miniSvg'), S.b.t4); $('#treeText').textContent = '내 트리: ' + S.treeText;
+  const host = $('#steps'); host.replaceChildren();
+  STEPS.forEach((st, k) => {
+    const box = el('div', 'step'); box.dataset.k = k;
+    const h = el('h3', null, st.t), ta = el('textarea', 'code'); ta.spellcheck = false; ta.placeholder = st.ph; ta.value = S.steps[k].code; ta.setAttribute('aria-label', st.t);
+    ta.addEventListener('input', () => { S.steps[k].code = ta.value; save(); report(); mk.textContent = ''; ta.classList.remove('no'); });
+    ta.addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); const a = ta.selectionStart; ta.setRangeText('    ', a, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } });
+    const row = el('div', 'tools'), go = el('button', 'btn go', '확인'); go.type = 'button'; const mk = el('div', 'mark'); mk.setAttribute('role', 'status'); row.style.marginTop = '8px'; row.append(go, mk);
+    const run = el('pre', 'run'); run.hidden = true;
+    go.addEventListener('click', () => {
+      const r = checkStep(k, ta.value); if (ta.value.trim()) S.steps[k].tries++;
+      S.steps[k].ok = r.ok; save();
+      mk.className = 'mark ' + (r.ok ? 'ok' : 'no'); mk.textContent = r.ok ? '맞습니다.' : r.msg;
+      ta.classList.toggle('no', !r.ok);
+      if (r.out && (r.out.length || k > 0)) { run.hidden = false; run.textContent = r.out.length ? r.out.join('\n') : '(출력 없음)'; } else run.hidden = true;
+      if (r.ok) { refreshSteps(); report(); const nx = $(`.step[data-k="${k + 1}"] textarea`); if (nx) nx.focus(); }
+      report();
+    });
+    box.append(h, ta, row, run); host.append(box);
+  });
+  refreshSteps();
+}
+function refreshSteps() {
+  let open = true;
+  $$('.step').forEach(box => {
+    const k = +box.dataset.k, s = S.steps[k], ta = $('textarea', box), go = $('button', box), mk = $('.mark', box), run = $('.run', box);
+    box.hidden = !open;
+    ta.readOnly = s.ok; ta.classList.toggle('ok', s.ok); go.hidden = s.ok;
+    if (s.ok) { mk.className = 'mark ok'; mk.textContent = `맞습니다. (${s.tries}번 만에)`; const r = checkStep(k, s.code); if (r.out && (r.out.length || k > 0)) { run.hidden = false; run.textContent = r.out.length ? r.out.join('\n') : '(출력 없음)'; } }
+    if (!s.ok) open = false;
+  });
+  $('#allDone').hidden = !S.steps.every(s => s.ok);
+}
+
+/* ---------- 결과 ---------- */
+function stamp() { return new Date().toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+function report() {
+  const ready = !!(S.sid.trim() && S.name.trim() && S.src);
+  $('#out').hidden = !ready; $('#copy').disabled = !ready;
+  const done = S.steps.filter(s => s.ok).length;
+  $('#sum').textContent = !S.src ? '학번과 이름을 쓰고 [내 트리 불러오기]를 누릅니다.' : !S.tOk ? '트리를 완성하고 [결과 확인]을 누릅니다.' : `코드 ${done} / 5단계. ` + (done === 5 ? '모두 마쳤습니다. [결과 복사] → 구글폼' : '다 못 해도 수업이 끝나기 전에 [결과 복사] → 구글폼');
+  if (!ready) return;
+  S.at = stamp();
+  const used = S.src === 'mine' && !S.fail ? '내 트리' : S.src === 'mine' ? '급식 트리 (내 트리 3번 확인 실패)' : '급식 트리 (학번 데이터 없음)';
+  const lines = [
+    `[트리 1차시 활동 4] ${S.sid.trim()} ${S.name.trim()}`,
+    `사용한 트리: ${used}${S.src === 'mine' ? (S.tTries ? `, 트리 확인 ${S.tTries}번` : ', 처음부터 조건에 맞음') : ''}`,
+    `트리: ${S.tOk ? S.treeText : '(아직 완성하지 않음)'}`
+  ];
+  if (S.fail) lines.push(`내 원래 트리: ${S.orig} (${S.fail})`);
+  lines.push('코드: ' + S.steps.map((s, k) => `4-${k + 1} ${s.ok ? '맞음' : s.tries ? '틀림' : '안 함'}${s.tries ? `(${s.tries}번)` : ''}`).join(' · '), `시각: ${S.at}`);
+  S.steps.forEach((s, k) => { if (s.code.trim()) lines.push(`---- 4-${k + 1} ----`, s.code.replace(/\s+$/, '')); });
+  const data = { v: 1, sid: S.sid.trim(), name: S.name.trim(), src: S.src, fail: S.fail, orig: S.orig, tTries: S.tTries, tOk: S.tOk, tree: S.treeText, steps: S.steps.map(s => ({ ok: s.ok, tries: s.tries, code: s.code })), at: S.at };
+  lines.push('#A4|' + b64e(JSON.stringify(data)));
+  $('#outText').value = lines.join('\n');
+}
+async function copy() {
+  report(); const t = $('#outText'); let ok = false; $('#out').scrollIntoView({ block: 'center' });
+  try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { t.focus(); t.select(); try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
+  $('#sum').textContent = ok ? '복사했습니다. 구글폼의 "활동4. 결과 붙여넣기"에 붙여 넣습니다.' : '복사되지 않았습니다. 결과 글을 Ctrl+A, Ctrl+C로 복사합니다.';
+}
+
+/* ---------- 피드백 (공개 코드로 잠금) ---------- */
+const te = new TextEncoder(), td = new TextDecoder(), SUB = crypto.subtle;
+const codeNorm = c => String(c || '').trim().toUpperCase().replace(/\s+/g, '');
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), b64 = u => btoa(String.fromCharCode(...u));
+async function keyOf(code, salt, use) { const base = await SUB.importKey('raw', te.encode(codeNorm(code)), 'PBKDF2', false, ['deriveKey']); return SUB.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, [use]); }
+async function lockFb(obj, code) { const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), k = await keyOf(code, salt, 'encrypt'); const ct = new Uint8Array(await SUB.encrypt({ name: 'AES-GCM', iv }, k, te.encode(JSON.stringify(obj)))); const u = new Uint8Array(28 + ct.length); u.set(salt); u.set(iv, 16); u.set(ct, 28); return b64(u); }
+async function unlockFb(s, code) { const u = bytes(s), k = await keyOf(code, u.slice(0, 16), 'decrypt'); return JSON.parse(td.decode(await SUB.decrypt({ name: 'AES-GCM', iv: u.slice(16, 28) }, k, u.slice(28)))); }
+async function showFb() {
+  const sid = $('#fbSid').value.trim(), code = $('#fbCode').value, say = $('#fbSay'), out = $('#fbOut'); out.replaceChildren();
+  if (!FEEDBACK) { say.textContent = '아직 공개되지 않았습니다.'; return; }
+  if (!/^\d{5}$/.test(sid)) { say.textContent = '학번 5자리를 씁니다.'; return; }
+  let d; try { say.textContent = '여는 중입니다…'; d = await unlockFb(FEEDBACK, code); } catch (e) { say.textContent = '공개 코드가 맞지 않습니다.'; return; }
+  say.textContent = '';
+  const mine = d.fb && d.fb[sid];
+  if (mine) { out.append(el('h3', null, '선생님 피드백')); out.append(el('div', 'fb', mine)); }
+  else out.append(el('p', null, '활동 5 피드백이 없습니다. 활동 5 정답 코드를 봅니다.'));
+  if (d.answer) { out.append(el('h3', null, '활동 5 정답 코드')); out.append(el('div', 'codebox', d.answer)); }
+}
+
+/* ---------- 시작 ---------- */
+function bindWho() {
+  for (const k of ['sid', 'name']) { const i = $('#' + k); i.value = S[k]; i.oninput = () => { S[k] = i.value; if (k === 'sid') $('#fbSid').value = i.value; save(); report(); }; }
+  $('#fbSid').value = S.sid;
+  $('#sid').readOnly = !!S.src; $('#load').disabled = !!S.src;
+}
+function startStudent() {
+  bindWho(); report();
+  if (S.src) showTree();
+  if (CONFIG.form) { const a = $('#form'); a.href = CONFIG.form; a.hidden = false; }
+}
+$('#load').onclick = loadTree; $('#useMeal').onclick = useMeal; $('#checkTree').onclick = checkTree; $('#copy').onclick = copy; $('#fbGo').onclick = showFb;
+
+/* ================= 교사용 화면 ================= */
+const T = (() => { try { return JSON.parse(localStorage.getItem(TKEY)) || {}; } catch (e) { return {}; } })();
+const tsave = () => { try { localStorage.setItem(TKEY, JSON.stringify(T)); } catch (e) { /* */ } };
+async function sha(s) { return [...new Uint8Array(await SUB.digest('SHA-256', te.encode(s)))].map(b => b.toString(16).padStart(2, '0')).join(''); }
+function parseTSV(text) {
+  const rows = []; let row = [], cur = '', q = false, i = 0; text = String(text || '').replace(/\r\n?/g, '\n');
+  while (i < text.length) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i += 2; continue; } q = false; i++; continue; } cur += c; i++; continue; }
+    if (c === '"' && cur === '') { q = true; i++; continue; }
+    if (c === '\t') { row.push(cur); cur = ''; i++; continue; }
+    if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; i++; continue; }
+    cur += c; i++;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+function parseStamp(s) {
+  const m = String(s || '').match(/(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})\.?\s*(오전|오후)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/); if (!m) return null;
+  let h = +m[5]; if (m[4] === '오후' && h < 12) h += 12; if (m[4] === '오전' && h === 12) h = 0;
+  return new Date(+m[1], +m[2] - 1, +m[3], h, +m[6], +(m[7] || 0));
+}
+const fmtD = d => d ? `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '';
+function table(host, head, rows, flagCol) {
+  const t = el('table', 'tbl'), tr = el('tr'); head.forEach(h => tr.append(el('th', null, h))); t.append(tr);
+  rows.forEach(r => { const x = el('tr'); if (flagCol != null && r[flagCol]) x.className = 'flag'; r.forEach(c => { const td = el('td', c === '✔' ? 'y' : c === '✘' ? 'n' : null, c); x.append(td); }); t.append(x); });
+  host.replaceChildren(t); host.hidden = false;
+}
+async function copyText(s, say) { try { await navigator.clipboard.writeText(s); say.textContent = '복사했습니다.'; } catch (e) { say.textContent = '복사되지 않았습니다. 직접 선택해 복사합니다.'; } }
+
+// 1. 활동 2 결과
+function readA2() {
+  const cells = parseTSV($('#a2in').value).flat().filter(c => /\[트리 1차시\]/.test(c));
+  const got = {};
+  for (const c of cells) {
+    const m = c.match(/\[트리 1차시\]\s*(\d{5})\s*([^\n]*)/); if (!m) continue;
+    const tm = c.match(/내 트리:\s*([^\n]*)/);
+    got[m[1]] = { name: m[2].trim(), tree: tm ? tm[1].trim() : '(그리지 않음)', text: c };
+  }
+  T.a2 = got; tsave();
+  const ids = Object.keys(got).sort();
+  if (!ids.length) { $('#a2say').textContent = '[트리 1차시]로 시작하는 결과를 찾지 못했습니다.'; return; }
+  const rows = ids.map(id => {
+    const t = got[id].tree; let cond;
+    if (/^트리가 아님/.test(t)) cond = '트리가 아님'; else if (/^\(그리지 않음\)/.test(t)) cond = '그리지 않음';
+    else { const b = condList(treeStats(parseTreeText(t))); cond = b.length ? b.map(x => x.now.split('.')[0]).join(' / ') : ''; }
+    return [id, got[id].name, t, cond ? '✘ ' + cond : '✔'];
+  });
+  table($('#a2tbl'), ['학번', '이름', '트리', '조건'], rows);
+  const data = {}; ids.forEach(id => (data[id] = got[id].tree));
+  $('#a2out').value = 'const TREES = ' + JSON.stringify(data) + ';'; $('#a2line').hidden = false;
+  $('#a2say').textContent = `${ids.length}명을 읽었습니다. 조건이 맞지 않는 학생 ${rows.filter(r => r[3] !== '✔').length}명.`;
+}
+// 2. 활동 4·5 응답
+function decodeA4(cell) { const m = String(cell).match(/#A4\|([A-Za-z0-9+/=]+)/); if (!m) return null; try { return JSON.parse(b64d(m[1])); } catch (e) { return null; } }
+function readA4() {
+  const rows = parseTSV($('#a4in').value), dl = $('#dl').value ? new Date($('#dl').value) : null;
+  const subs = [];
+  rows.forEach((r, ri) => {
+    const ai = r.findIndex(c => /#A4\|/.test(c)); if (ai < 0) return;
+    const d = decodeA4(r[ai]); if (!d) return;
+    const tsCell = r.find(c => parseStamp(c)), ts = tsCell ? parseStamp(tsCell) : null;
+    const email = r.find(c => /@/.test(c) && !/#A4\|/.test(c)) || '';
+    const formSid = (r.slice(0, ai).find(c => /^\s*\d{5}\s*$/.test(c)) || '').trim();
+    const a5 = (r[ai + 1] || '').trim();
+    subs.push({ d, ts, email, formSid, a5, ri });
+  });
+  const by = {}; subs.forEach(s => { const k = s.d.sid; (by[k] = by[k] || []).push(s); });
+  const last = Object.values(by).map(list => { list.sort((a, b) => (a.ts && b.ts ? a.ts - b.ts : a.ri - b.ri)); const s = list[list.length - 1]; s.count = list.length; return s; });
+  last.sort((a, b) => a.d.sid.localeCompare(b.d.sid));
+  T.a4 = last.map(s => ({ sid: s.d.sid, name: s.d.name, email: s.email, ts: s.ts ? s.ts.getTime() : null, count: s.count, d: s.d, a5: s.a5 })); tsave();
+  const out = last.map(s => {
+    const flags = [];
+    if (s.formSid && s.formSid !== s.d.sid) flags.push(`폼에 쓴 학번 ${s.formSid} ≠ 결과 학번 ${s.d.sid}: 아이디 확인`);
+    if (dl && s.ts && s.ts > dl) flags.push('마감 후 제출');
+    if (s.count > 1) flags.push(`${s.count}번 제출(마지막만 씀)`);
+    const used = s.d.src === 'mine' && !s.d.fail ? '내 트리' : s.d.src === 'mine' ? '급식(3번 실패)' : '급식(데이터 없음)';
+    return [s.d.sid, s.d.name, s.email, fmtD(s.ts), used + (s.d.tOk ? '' : ' / 미완성'), ...s.d.steps.map(x => x.ok ? '✔' : x.tries ? '✘' : '—'), s.a5 ? '제출' : '—', flags.join(', ')];
+  });
+  const head = ['학번', '이름', '이메일', '제출 시각', '트리', '4-1', '4-2', '4-3', '4-4', '4-5', '활동 5', '확인할 것'];
+  table($('#a4tbl'), head, out, 11);
+  T.a4tsv = [head, ...out].map(r => r.join('\t')).join('\n'); tsave();
+  $('#a4copy').disabled = !out.length;
+  $('#a4say').textContent = out.length ? `${out.length}명을 읽었습니다. 확인할 것이 있는 학생 ${out.filter(r => r[11]).length}명.` : '#A4| 줄이 있는 결과를 찾지 못했습니다.';
+}
+// 3. 익명으로 내보내기
+function exportAnon() {
+  const a2 = T.a2 || {}, a4 = {}; (T.a4 || []).forEach(s => (a4[s.sid] = s));
+  const ids = [...new Set([...Object.keys(a2), ...Object.keys(a4)])];
+  if (!ids.length) { $('#anSay').textContent = '먼저 1번이나 2번에서 결과를 읽습니다.'; return; }
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  const names = [...new Set(ids.map(id => (a4[id] && a4[id].name) || (a2[id] && a2[id].name)).filter(n => n && n.length >= 2))];
+  const scrub = s => { let t = String(s || ''); for (const n of names) t = t.split(n).join('○○'); return t; };
+  const map = {}, parts = ['※ 학생 개인정보(학번·이름·이메일)는 지웠습니다. 번호만 있습니다.', ''];
+  ids.forEach((id, i) => {
+    const no = i + 1; map[no] = { sid: id, name: (a4[id] && a4[id].name) || (a2[id] && a2[id].name) || '' };
+    parts.push(`===번호 ${no}===`);
+    const x2 = a2[id];
+    if (x2) { const lines = x2.text.split('\n').slice(1).map(l => l.trim()).filter(Boolean); parts.push('[활동 1~3]', ...lines.map(scrub)); }
+    else parts.push('[활동 1~3]', '(제출 없음)');
+    const x4 = a4[id];
+    if (x4) {
+      const d = x4.d, used = d.src === 'mine' && !d.fail ? (d.tTries ? `내 트리 (고쳐서 완성, 트리 확인 ${d.tTries}번)` : '내 트리 (처음부터 조건에 맞음)') : d.src === 'mine' ? `급식 트리 (내 트리 3번 확인 실패: ${d.fail})` : '급식 트리 (활동 2 자료 없음)';
+      parts.push('[활동 4]', `사용한 트리: ${used}`, `트리: ${scrub(d.tree)}`);
+      d.steps.forEach((s, k) => { parts.push(`4-${k + 1} ${s.ok ? '맞음' : s.tries ? '틀림' : '안 함'}${s.tries ? `(${s.tries}번)` : ''}`); if (s.code.trim()) parts.push(scrub(s.code.replace(/\s+$/, ''))); });
+      parts.push('[활동 5]', x4.a5 ? scrub(x4.a5) : '(제출 안 함)');
+    } else parts.push('[활동 4]', '(제출 없음)', '[활동 5]', '(제출 없음)');
+    parts.push('[메모]', '', '');
+  });
+  T.map = map; tsave();
+  $('#anOut').value = parts.join('\n'); $('#anCopy').disabled = false; $('#anCsv').disabled = false;
+  $('#anSay').textContent = `${ids.length}명을 번호로 바꿨습니다.`;
+}
+function mapCsv() {
+  const m = T.map || {}, rows = [['번호', '학번', '이름'], ...Object.keys(m).sort((a, b) => a - b).map(k => [k, m[k].sid, m[k].name])];
+  const blob = new Blob(['\ufeff' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = '짝표_트리1차시_활동4.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function loadMap(file) {
+  const r = new FileReader(); r.onload = () => {
+    const m = {}; String(r.result).replace(/^\ufeff/, '').split(/\r?\n/).slice(1).forEach(l => { const [no, sid, name] = l.split(','); if (no && sid) m[no.trim()] = { sid: sid.trim(), name: (name || '').trim() }; });
+    T.map = m; tsave(); $('#mapSay').textContent = `짝표 ${Object.keys(m).length}명을 불러왔습니다.`;
+  }; r.readAsText(file, 'utf-8');
+}
+// 4. 피드백 붙여넣기
+function readFb() {
+  const txt = $('#fbIn').value, map = T.map || {};
+  if (!Object.keys(map).length) { $('#fbTSay').textContent = '번호와 학번의 짝이 없습니다. 3번에서 내보내거나 짝표를 불러옵니다.'; return; }
+  const blocks = txt.split(/^===\s*(.+?)\s*===\s*$/m); let answer = ''; const per = {};
+  for (let i = 1; i < blocks.length; i += 2) {
+    const title = blocks[i], body = blocks[i + 1] || '';
+    if (/정답/.test(title)) { answer = body.trim(); continue; }
+    const m = title.match(/번호\s*(\d+)/); if (!m) continue;
+    const parts = body.split(/^\[(피드백|세특 기본|세특 심화)\]\s*$/m), o = {};
+    for (let j = 1; j < parts.length; j += 2) o[parts[j]] = (parts[j + 1] || '').trim();
+    per[m[1]] = o;
+  }
+  const rows = Object.keys(per).sort((a, b) => a - b).map(no => { const who = map[no] || {}; return [no, who.sid || '(짝 없음)', who.name || '', per[no]['피드백'] || '', per[no]['세특 기본'] || '', per[no]['세특 심화'] || '']; });
+  if (!rows.length) { $('#fbTSay').textContent = '===번호 1=== 형식의 글을 찾지 못했습니다.'; return; }
+  table($('#fbTbl'), ['번호', '학번', '이름', '피드백', '세특 기본', '세특 심화'], rows);
+  T.fb = { answer, rows }; tsave();
+  $('#setCopy').disabled = false; $('#fbMake').disabled = false;
+  $('#fbTSay').textContent = `${rows.length}명을 읽었습니다.` + (answer ? ' 공통 정답 코드도 읽었습니다.' : ' 공통 정답 코드가 없습니다.');
+}
+async function makeFb() {
+  const code = $('#openCode').value; if (codeNorm(code).length < 8 || !/[A-Z]/.test(codeNorm(code)) || !/\d/.test(codeNorm(code))) { $('#fbMSay').textContent = '공개 코드는 영문과 숫자를 섞어 8자리 이상으로 정합니다.'; return; }
+  const fb = {}; (T.fb.rows || []).forEach(r => { if (/^\d{5}$/.test(r[1]) && r[3]) fb[r[1]] = r[3]; });
+  $('#fbOutLine').value = `const FEEDBACK = '${await lockFb({ answer: T.fb.answer, fb }, code)}';`;
+  $('#fbMSay').textContent = `피드백 ${Object.keys(fb).length}명 + 공통 정답 코드를 잠갔습니다.`;
+}
+function startTeacher() {
+  $('#student').hidden = true; $('#bar').hidden = true; $('#teacher').hidden = false;
+  const open = () => { $('#gate').hidden = true; $('#tbody').hidden = false; };
+  if (sessionStorage.getItem('a4t') === CONFIG.pw) open();
+  $('#tgo').onclick = async () => { if (await sha($('#tpw').value) === CONFIG.pw) { sessionStorage.setItem('a4t', CONFIG.pw); open(); } else $('#tsay').textContent = '비밀번호가 맞지 않습니다.'; };
+  $('#tpw').onkeydown = e => { if (e.key === 'Enter') $('#tgo').click(); };
+  $('#a2go').onclick = readA2; $('#a2copy').onclick = () => copyText($('#a2out').value, $('#a2say'));
+  $('#a4go').onclick = readA4; $('#a4copy').onclick = () => copyText(T.a4tsv || '', $('#a4say'));
+  $('#anGo').onclick = exportAnon; $('#anCopy').onclick = () => copyText($('#anOut').value, $('#anSay')); $('#anCsv').onclick = mapCsv;
+  $('#mapFile').onchange = e => e.target.files[0] && loadMap(e.target.files[0]);
+  $('#fbRead').onclick = readFb; $('#fbMake').onclick = makeFb;
+  $('#setCopy').onclick = () => copyText([['학번', '이름', '세특 기본', '세특 심화'], ...(T.fb.rows || []).map(r => [r[1], r[2], r[4], r[5]])].map(r => r.map(c => /[\t\n"]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join('\t')).join('\n'), $('#fbTSay'));
+  $('#newPwGo').onclick = async () => { const p = $('#newPw').value; if (p.length < 6) { $('#newPwOut').value = '6자리 이상으로 정합니다.'; return; } $('#newPwOut').value = `  pw: '${await sha(p)}',`; };
+  $('#tclear').onclick = () => { if (confirm('이 컴퓨터에 남은 교사용 기록(학생 결과, 짝표)을 지웁니다.')) { localStorage.removeItem(TKEY); location.reload(); } };
+}
+
+if (location.hash === '#teacher') startTeacher();
+else {
+  const old = load(), used = o => o && (o.sid || o.name || o.src);
+  if (used(old)) {
+    $('#again').hidden = false; $('#againWho').textContent = `${[old.sid, old.name].filter(Boolean).join(' ') || '이름 없는 학생'}의 활동지가 이 컴퓨터에 남아 있습니다. 내 것이면 이어서 합니다.`;
+    $('#goOn').onclick = () => { S = Object.assign(fresh(), old); $('#again').hidden = true; startStudent(); };
+    $('#startNew').onclick = () => { S = fresh(); save(); $('#again').hidden = true; startStudent(); $('#sid').focus(); };
+  }
+  startStudent();
+}
+window.addEventListener('hashchange', () => location.reload());
+window.__A4 = { parse, tryRun, checkStep: (k, src) => checkStep(k, src), parseTreeText, treeStats, condList };
+})();
+</script>
+</body>
+</html>
