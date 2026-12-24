@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그래프 2차시 활동지</title>
+<style>
+:root { --ink:#1E2B3A; --soft:#55616F; --paper:#F8F6EF; --panel:#FFFFFF; --line:#C9CDD2; --edge:#6B7683; --blue:#1B5DB8; --bluebg:#E6EFFA; --green:#24692F; --greenbg:#E2EFDF; --red:#A63D08; --redbg:#FBE9DC; --yel:#FFF4CF; }
+*, ::before, ::after { box-sizing: border-box; }
+html { color-scheme: light; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif; padding-bottom: 110px; word-break: keep-all; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.page { width: min(1040px, 100% - 32px); margin: 0 auto; }
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; padding: 26px 0 14px; border-bottom: 3px solid var(--ink); }
+h1 { font-size: 30px; line-height: 1.25; margin: 0; flex: 1 1 320px; }
+h2 { font-size: 23px; line-height: 1.35; margin: 0 0 6px; }
+h3 { font-size: 18px; margin: 22px 0 8px; }
+p { margin: 0 0 8px; }
+.who { display: flex; gap: 14px; }
+.who label { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.who input { width: 118px; }
+input[type=text] { height: 42px; padding: 4px 12px; border: 2px solid var(--edge); border-radius: 8px; background: #fff; }
+section.act { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 22px 24px 24px; margin-top: 22px; }
+.lead b { color: var(--ink); }
+.story { background: var(--paper); border-radius: 10px; padding: 12px 18px; margin: 10px 0 14px; }
+.story p { margin: 2px 0; }
+.conds { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 14px; padding: 0; list-style: none; }
+.conds li { background: var(--yel); border: 2px solid #8A6A00; border-radius: 10px; padding: 6px 16px; font-weight: 700; }
+code, .code { font-family: 'D2Coding',Consolas,'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace; }
+.codebox { background: var(--paper); border: 2px solid var(--line); border-radius: 10px; padding: 12px 18px; overflow-x: auto; white-space: pre; font-size: 17px; margin: 10px 0 14px; }
+
+/* 그리는 판 */
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.btn { min-height: 44px; padding: 6px 18px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; font-weight: 700; }
+.btn:hover { background: #EFF2F5; }
+.btn.main { background: var(--ink); color: #fff; }
+.btn.main:hover { background: #31445A; }
+.btn:disabled { opacity: .45; cursor: default; }
+.say { flex: 1 1 280px; min-height: 28px; font-weight: 700; color: var(--blue); }
+.how { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; counter-reset: h; }
+.how li { counter-increment: h; background: var(--bluebg); border-radius: 10px; padding: 8px 12px; font-size: 15px; line-height: 1.45; }
+.how li::before { content: counter(h); display: inline-block; min-width: 20px; margin-right: 4px; font-weight: 700; color: var(--blue); }
+.board { position: relative; border: 2px solid var(--edge); border-radius: 12px; background: #fff radial-gradient(#DDE1E6 1.2px, transparent 1.3px) 0 0 / 24px 24px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shelf { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: rgba(30,43,58,.06); border-top: 2px dashed var(--line); padding: 4px 12px; font-size: 14px; color: var(--soft); pointer-events: none; }
+.shelf.hide span { visibility: hidden; }
+.eline { stroke: var(--ink); stroke-width: 3; }
+.ehit { stroke: transparent; stroke-width: 18; cursor: pointer; pointer-events: stroke; }
+g.edge:hover .eline { stroke: var(--red); stroke-width: 5; }
+.rubber { stroke: var(--blue); stroke-width: 3; stroke-dasharray: 8 6; pointer-events: none; }
+.node { position: absolute; height: 48px; transform: translate(-50%, -50%); background: #fff; border: 3px solid var(--ink); border-radius: 8px; cursor: grab; touch-action: none; }
+.node.sel { border-color: var(--blue); background: #F5F9FF; z-index: 2; }
+.node.drag { cursor: grabbing; z-index: 3; }
+.node input { width: 100%; height: 100%; border: 0; background: transparent; text-align: center; font-weight: 700; padding: 0 12px; pointer-events: none; border-radius: 6px; }
+.node.edit input { pointer-events: auto; cursor: text; outline: none; }
+.node input::placeholder { color: #7A8490; font-weight: 400; }
+.dot { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; border: 0; background: transparent; border-radius: 50%; cursor: crosshair; touch-action: none; }
+/* 점 크기: 아래 두 숫자만 바꿉니다. --dot은 평소 크기, --dot-on은 마우스를 올리거나 잇는 중일 때 크기입니다. */
+:root { --dot: 5px; --dot-on: 10px; --dot-color: var(--blue); }
+.dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--dot); height: var(--dot); transform: translate(-50%, -50%); border-radius: 50%; background: #fff; border: 2px solid var(--dot-color); }
+.dot:hover::after, .dot.on::after { width: var(--dot-on); height: var(--dot-on); background: var(--dot-color); }
+.board.linking .dot::after { background: #C9CDD2; }
+.board.linking .dot.on::after, .board.linking .dot:hover::after { background: var(--dot-color); }
+.del { position: absolute; right: -13px; top: -13px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: var(--red); color: #fff; font: 700 15px/1 sans-serif; padding: 0; display: none; }
+.node:hover .del, .node.sel .del { display: block; }
+.chip { position: absolute; transform: translate(-50%, -50%); min-width: 62px; height: 34px; padding: 0 10px; border: 2px solid var(--edge); border-radius: 17px; background: #fff; font-weight: 700; font-size: 15px; white-space: nowrap; }
+.chip.y { background: var(--bluebg); border-color: var(--blue); color: var(--blue); }
+.chip.n { background: var(--redbg); border-color: var(--red); color: var(--red); }
+
+/* 답 쓰기 */
+.qs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; margin-top: 6px; }
+.q { display: grid; grid-template-columns: minmax(118px, auto) 1fr; align-items: center; gap: 4px 12px; }
+.q.wide { grid-column: 1 / -1; }
+.q label { font-weight: 700; }
+.q input { width: 100%; }
+.fix { display: grid; gap: 14px; margin-top: 10px; }
+.fix .row { display: grid; grid-template-columns: 30px 1fr; gap: 4px 8px; align-items: center; }
+.fix input { width: 100%; font-family: 'D2Coding',Consolas,'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace; font-size: 18px; }
+.mark { grid-column: 2; font-size: 15px; font-weight: 700; line-height: 1.45; }
+.mark:empty { display: none; }
+.mark.ok { color: var(--green); } .mark.no { color: var(--red); } .mark.yet, .checks li.yet { color: var(--soft); }
+input.ok { border-color: var(--green); background: var(--greenbg); } input.no { border-color: var(--red); background: var(--redbg); }
+.checks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+.checks li.ok { color: var(--green); } .checks li.no { color: var(--red); } .checks li { font-weight: 700; font-size: 16px; }
+.checks li:empty { display: none; }
+.figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
+.fig { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px 12px; }
+.fig .n { font-weight: 700; }
+.fig svg { display: block; width: 100%; height: 130px; }
+.picks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.pick { min-height: 42px; border: 2px solid var(--edge); border-radius: 8px; background: #fff; font-size: 15px; font-weight: 700; padding: 2px 4px; }
+.pick[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.fig .mark { margin-top: 6px; }
+
+/* 아래 막대 */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--ink); color: #fff; z-index: 20; }
+.bar .page { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 0; }
+.bar .btn { color: var(--ink); border-color: #fff; }
+.bar .go { background: #FFD968; border-color: #FFD968; }
+.bar .go:hover { background: #FFE594; }
+#sum { flex: 1 1 260px; font-weight: 700; }
+#out { margin-top: 22px; background: var(--panel); border: 2px solid var(--ink); border-radius: 14px; padding: 20px 24px; }
+#out textarea { width: 100%; height: 190px; border: 2px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 15px; line-height: 1.6; resize: vertical; }
+#again { background: var(--yel); border: 2px solid #8A6A00; border-radius: 12px; padding: 14px 18px; margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+#again p { margin: 0; flex: 1 1 320px; font-weight: 700; }
+[hidden] { display: none !important; }
+@media (max-width: 760px) { .how, .figs { grid-template-columns: 1fr 1fr; } .qs { grid-template-columns: 1fr; } section.act { padding: 18px 14px; } }
+
+/* 이어 하기 */
+details.load { margin-top: 18px; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 10px 18px; }
+details.load summary { font-weight: 700; cursor: pointer; min-height: 30px; }
+details.load p { margin: 8px 0 6px; }
+.codearea { width: 100%; height: 84px; border: 2px solid var(--line); border-radius: 8px; padding: 8px 10px; font: 14px/1.5 'D2Coding',Consolas,'Noto Sans Mono CJK KR',monospace; word-break: break-all; resize: vertical; background: #fff; }
+.loadrow { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 8px; }
+#loadMsg { font-weight: 700; } #loadMsg.ok { color: var(--green); } #loadMsg.no { color: var(--red); }
+#keepBox { margin-top: 22px; background: var(--yel); border: 2px solid #8A6A00; border-radius: 14px; padding: 18px 22px; }
+#keepBox p { font-weight: 700; }
+.fix .row { grid-template-columns: 30px 1fr; }
+.note { color: var(--soft); font-size: 16px; }
+.codebox { font-family: 'D2Coding',Consolas,'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace; }
+
+.map { display: block; width: min(610px, 100%); margin: 6px 0 4px; }
+.mx { border-collapse: separate; border-spacing: 4px; margin: 8px 0 4px; }
+.mx th { min-width: 48px; height: 40px; color: var(--soft); font-family: 'D2Coding',Consolas,'Noto Sans Mono CJK KR',monospace; font-size: 17px; }
+.mx th.nm { text-align: right; padding-right: 10px; white-space: nowrap; color: var(--ink); font-family: inherit; }
+.tog { width: 52px; height: 44px; border: 2px solid var(--line); border-radius: 8px; background: #fff; font: 700 20px 'D2Coding',Consolas,'Noto Sans Mono CJK KR',monospace; color: #9AA2AB; padding: 0; }
+.tog:hover { border-color: var(--edge); }
+.tog[aria-pressed=true] { background: var(--bluebg); border-color: var(--blue); color: var(--blue); }
+.given2 { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: flex-start; }
+.given2 .codebox { margin: 6px 0 10px; }
+
+</style>
+</head>
+<body>
+<script>
+// 구글폼 주소를 따옴표 안에 넣으면 아래 막대에 [구글폼 열기] 버튼이 생깁니다. 비워 두면 버튼이 보이지 않습니다.
+const FORM_URL = "";
+</script>
+
+<main class="page">
+<header class="top">
+  <h1>그래프 2차시 활동지</h1>
+  <div class="who">
+    <label>학번 <input type="text" id="sid" inputmode="numeric" autocomplete="off"></label>
+    <label>이름 <input type="text" id="name" autocomplete="off"></label>
+  </div>
+</header>
+
+<div id="again" hidden>
+  <p id="againWho"></p>
+  <button type="button" class="btn main" id="goOn">이어서 하기</button>
+  <button type="button" class="btn" id="startNew">새로 시작하기</button>
+</div>
+
+<details class="load">
+  <summary>이어 하기 코드로 불러오기</summary>
+  <p>지난 시간에 받은 이어 하기 코드를 붙여 넣고 [불러오기]를 누릅니다. 지금 쓴 것은 코드의 내용으로 바뀝니다.</p>
+  <textarea class="codearea" id="loadText" aria-label="이어 하기 코드 붙여 넣기" spellcheck="false"></textarea>
+  <div class="loadrow"><button type="button" class="btn main" id="loadGo">불러오기</button><span id="loadMsg" role="status"></span></div>
+</details>
+
+<section class="act">
+  <h2>활동 1. 놀이공원 지도를 표로 바꿉니다</h2>
+  <p>칸을 누르면 0과 1이 바뀝니다. 줄은 출발하는 곳, 칸은 도착하는 곳입니다.</p>
+  <svg class="map" viewBox="0 0 610 195" role="img" aria-label="놀이공원 지도: 정문-분수대, 분수대-매점, 분수대-놀이터, 매점-놀이터, 놀이터-화장실"><line x1="90" y1="40" x2="260" y2="40" stroke="#6B7683" stroke-width="4"/><line x1="260" y1="40" x2="170" y2="150" stroke="#6B7683" stroke-width="4"/><line x1="260" y1="40" x2="350" y2="150" stroke="#6B7683" stroke-width="4"/><line x1="170" y1="150" x2="350" y2="150" stroke="#6B7683" stroke-width="4"/><line x1="350" y1="150" x2="520" y2="150" stroke="#6B7683" stroke-width="4"/><rect x="28" y="18" width="124" height="44" rx="8" fill="#fff" stroke="#1E2B3A" stroke-width="3"/><text x="90" y="47" text-anchor="middle" font-size="19" font-weight="700" fill="#1E2B3A"><tspan fill="#1B5DB8">0</tspan> 정문</text><rect x="198" y="18" width="124" height="44" rx="8" fill="#fff" stroke="#1E2B3A" stroke-width="3"/><text x="260" y="47" text-anchor="middle" font-size="19" font-weight="700" fill="#1E2B3A"><tspan fill="#1B5DB8">1</tspan> 분수대</text><rect x="108" y="128" width="124" height="44" rx="8" fill="#fff" stroke="#1E2B3A" stroke-width="3"/><text x="170" y="157" text-anchor="middle" font-size="19" font-weight="700" fill="#1E2B3A"><tspan fill="#1B5DB8">2</tspan> 매점</text><rect x="288" y="128" width="124" height="44" rx="8" fill="#fff" stroke="#1E2B3A" stroke-width="3"/><text x="350" y="157" text-anchor="middle" font-size="19" font-weight="700" fill="#1E2B3A"><tspan fill="#1B5DB8">3</tspan> 놀이터</text><rect x="458" y="128" width="124" height="44" rx="8" fill="#fff" stroke="#1E2B3A" stroke-width="3"/><text x="520" y="157" text-anchor="middle" font-size="19" font-weight="700" fill="#1E2B3A"><tspan fill="#1B5DB8">4</tspan> 화장실</text></svg>
+  <table class="mx" aria-label="놀이공원 인접 행렬 표"><tr><th></th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><th class="nm">0 정문</th><td><button type="button" class="tog" id="p-0-0" data-tog="0" data-g="mx1" aria-label="0번 줄 0번 칸"></button></td><td><button type="button" class="tog" id="p-0-1" data-tog="0" data-g="mx1" aria-label="0번 줄 1번 칸"></button></td><td><button type="button" class="tog" id="p-0-2" data-tog="0" data-g="mx1" aria-label="0번 줄 2번 칸"></button></td><td><button type="button" class="tog" id="p-0-3" data-tog="0" data-g="mx1" aria-label="0번 줄 3번 칸"></button></td><td><button type="button" class="tog" id="p-0-4" data-tog="0" data-g="mx1" aria-label="0번 줄 4번 칸"></button></td></tr><tr><th class="nm">1 분수대</th><td><button type="button" class="tog" id="p-1-0" data-tog="0" data-g="mx1" aria-label="1번 줄 0번 칸"></button></td><td><button type="button" class="tog" id="p-1-1" data-tog="0" data-g="mx1" aria-label="1번 줄 1번 칸"></button></td><td><button type="button" class="tog" id="p-1-2" data-tog="0" data-g="mx1" aria-label="1번 줄 2번 칸"></button></td><td><button type="button" class="tog" id="p-1-3" data-tog="0" data-g="mx1" aria-label="1번 줄 3번 칸"></button></td><td><button type="button" class="tog" id="p-1-4" data-tog="0" data-g="mx1" aria-label="1번 줄 4번 칸"></button></td></tr><tr><th class="nm">2 매점</th><td><button type="button" class="tog" id="p-2-0" data-tog="0" data-g="mx1" aria-label="2번 줄 0번 칸"></button></td><td><button type="button" class="tog" id="p-2-1" data-tog="0" data-g="mx1" aria-label="2번 줄 1번 칸"></button></td><td><button type="button" class="tog" id="p-2-2" data-tog="0" data-g="mx1" aria-label="2번 줄 2번 칸"></button></td><td><button type="button" class="tog" id="p-2-3" data-tog="0" data-g="mx1" aria-label="2번 줄 3번 칸"></button></td><td><button type="button" class="tog" id="p-2-4" data-tog="0" data-g="mx1" aria-label="2번 줄 4번 칸"></button></td></tr><tr><th class="nm">3 놀이터</th><td><button type="button" class="tog" id="p-3-0" data-tog="0" data-g="mx1" aria-label="3번 줄 0번 칸"></button></td><td><button type="button" class="tog" id="p-3-1" data-tog="0" data-g="mx1" aria-label="3번 줄 1번 칸"></button></td><td><button type="button" class="tog" id="p-3-2" data-tog="0" data-g="mx1" aria-label="3번 줄 2번 칸"></button></td><td><button type="button" class="tog" id="p-3-3" data-tog="0" data-g="mx1" aria-label="3번 줄 3번 칸"></button></td><td><button type="button" class="tog" id="p-3-4" data-tog="0" data-g="mx1" aria-label="3번 줄 4번 칸"></button></td></tr><tr><th class="nm">4 화장실</th><td><button type="button" class="tog" id="p-4-0" data-tog="0" data-g="mx1" aria-label="4번 줄 0번 칸"></button></td><td><button type="button" class="tog" id="p-4-1" data-tog="0" data-g="mx1" aria-label="4번 줄 1번 칸"></button></td><td><button type="button" class="tog" id="p-4-2" data-tog="0" data-g="mx1" aria-label="4번 줄 2번 칸"></button></td><td><button type="button" class="tog" id="p-4-3" data-tog="0" data-g="mx1" aria-label="4번 줄 3번 칸"></button></td><td><button type="button" class="tog" id="p-4-4" data-tog="0" data-g="mx1" aria-label="4번 줄 4번 칸"></button></td></tr></table>
+  <ul class="checks"><li id="m-mx1" data-t="표"></li></ul>
+  <h3>표를 보고 답합니다</h3>
+  <div class="qs">
+    <div class="q"><label for="q1"><code>print(park[1][3])</code></label><input type="text" id="q1" data-f autocomplete="off" placeholder="나오는 값"><span class="mark" id="m-q1"></span></div>
+    <div class="q"><label for="q2">3번 놀이터의 차수</label><input type="text" id="q2" data-f autocomplete="off" placeholder="숫자"><span class="mark" id="m-q2"></span></div>
+    <div class="q"><label for="q3">간선은 모두 몇 개</label><input type="text" id="q3" data-f autocomplete="off" placeholder="숫자"><span class="mark" id="m-q3"></span></div>
+  </div>
+</section>
+
+<section class="act">
+  <h2>활동 2. 표를 보고 그래프를 그립니다</h2>
+  <p>친구 사이를 리스트 안의 리스트로 담았습니다. 1이면 서로 친구입니다. 줄 번호와 칸 번호는 names의 번호입니다.</p>
+  <div class="codebox given">names = ["지민", "서준", "하은", "도윤", "예린"]
+friend = [[0, 1, 1, 0, 0],
+          [1, 0, 1, 1, 0],
+          [1, 1, 0, 0, 1],
+          [0, 1, 0, 0, 1],
+          [0, 0, 1, 1, 0]]</div>
+  <ol class="how">
+    <li>[+ 노드]를 누르고, 놓을 자리를 누릅니다.</li>
+    <li>네모 안에 이름을 쓰고 엔터를 칩니다.</li>
+    <li>점을 누르고, 이을 정점의 점을 누릅니다.</li>
+    <li>선을 누르면 지워집니다. 자리는 마음대로 옮겨도 됩니다.</li>
+  </ol>
+  <div data-board="g2" data-act="2" data-h="420"></div>
+  <ul class="checks"><li id="m-g2v" data-t="정점"></li><li id="m-g2e" data-t="간선"></li></ul>
+  <h3>다 그린 뒤 찾아 적습니다</h3>
+  <div class="qs">
+    <div class="q"><label for="q4">서준의 차수</label><input type="text" id="q4" data-f autocomplete="off" placeholder="숫자"><span class="mark" id="m-q4"></span></div>
+    <div class="q"><label for="q5">간선은 모두 몇 개</label><input type="text" id="q5" data-f autocomplete="off" placeholder="숫자"><span class="mark" id="m-q5"></span></div>
+    <div class="q wide"><label for="q6">사이클 하나</label><input type="text" id="q6" data-f autocomplete="off" placeholder="예: 가 - 나 - 다 - 가"><span class="mark" id="m-q6"></span></div>
+  </div>
+</section>
+
+<section class="act">
+  <h2>활동 3. 틀린 곳을 찾아 고칩니다</h2>
+  <p>지하철 네 역(0 교대, 1 강남, 2 양재, 3 남부터미널)의 표를 코드로 바꾸었습니다. 위 두 줄은 맞습니다.</p>
+  <div class="codebox given">row0 = [0, 1, 0, 1]
+row1 = [1, 0, 1, 0]</div>
+  <p>아래 네 줄에 한 군데씩, 모두 네 군데가 틀렸습니다.</p>
+  <p class="note">하나는 문법이 아니라 표가 틀렸습니다. 무방향 표는 대각선으로 접힙니다.</p>
+  <div class="fix">
+    <div class="row"><b>1</b><input type="text" id="c1" data-f data-start='row2 = [0, 1, 0, 1' aria-label="1번 줄" autocomplete="off" spellcheck="false"><span class="mark" id="m-c1"></span></div>
+    <div class="row"><b>2</b><input type="text" id="c2" data-f data-start='row3 = [1, 0, 0, 0]' aria-label="2번 줄" autocomplete="off" spellcheck="false"><span class="mark" id="m-c2"></span></div>
+    <div class="row"><b>3</b><input type="text" id="c3" data-f data-start='m = [row0, row1, row2 row3]' aria-label="3번 줄" autocomplete="off" spellcheck="false"><span class="mark" id="m-c3"></span></div>
+    <div class="row"><b>4</b><input type="text" id="c4" data-f data-start='print(m[0, 2])' aria-label="4번 줄" autocomplete="off" spellcheck="false"><span class="mark" id="m-c4"></span></div>
+  </div>
+</section>
+
+<section id="out" hidden>
+  <h2>내 결과</h2>
+  <p>[결과 복사]를 누르고 구글폼에 붙여 넣습니다.</p>
+  <textarea id="outText" readonly aria-label="내 결과"></textarea>
+</section>
+
+<section id="keepBox" hidden>
+  <h2>이어 하기 코드</h2>
+  <p>[코드 복사]를 누르고 Colab 사본 맨 아래 칸에 붙여 둡니다. 다음 시간에 위쪽 [이어 하기 코드로 불러오기]에 붙여 넣으면 이어서 할 수 있습니다.</p>
+  <textarea class="codearea" id="keepText" readonly aria-label="이어 하기 코드"></textarea>
+  <div class="loadrow"><button type="button" class="btn main" id="keepCopy">코드 복사</button></div>
+</section>
+</main>
+
+<div class="bar"><div class="page">
+  <div id="sum" role="status"></div>
+  <button type="button" class="btn go" id="grade">채점하기</button>
+  <button type="button" class="btn" id="copy" disabled>결과 복사</button>
+  <button type="button" class="btn" id="keep">이어 하기 코드</button>
+  <a class="btn" id="form" target="_blank" rel="noopener" hidden>구글폼 열기</a>
+</div></div>
+
+<script>
+
+const PARK = [[0, 1, 0, 0, 0], [1, 0, 1, 1, 0], [0, 1, 0, 1, 0], [0, 1, 1, 0, 1], [0, 0, 0, 1, 0]], FRN = ["지민", "서준", "하은", "도윤", "예린"], FR = [[0, 1, 1, 0, 0], [1, 0, 1, 1, 0], [1, 1, 0, 0, 1], [0, 1, 0, 0, 1], [0, 0, 1, 1, 0]];
+const FRE = []; FR.forEach((r, i) => r.forEach((v, j) => { if (v && i < j) FRE.push([FRN[i], FRN[j]]); }));
+const LESSON = {
+  id: '2026-ds-graph2', code: 'G2', title: '그래프 2차시',
+  items: W => {
+    const empty = id => !W.val(id).trim();
+    const q = (id, name, ok, hint, act) => ({ id, name, act, check: () => empty(id) ? '아직 비어 있습니다.' : ok() || hint });
+    const b = (id, name, act, check) => ({ id, name, act, board: true, check });
+    const got = () => PARK.map((r, i) => r.map((v, j) => W.val(`p-${i}-${j}`) === '1' ? 1 : 0));
+    const fr = W.fixed(FRE);
+    const line = (id, want, start, hint) => ({ id, name: id.replace('c', '') + '번 줄', act: '3', check: () => { const v = W.codeNorm(W.val(id)); return v === W.codeNorm(start) ? '아직 고치지 않았습니다.' : v === W.codeNorm(want) || hint(v); } });
+    return [
+      { id: 'mx1', name: '활동 1 표', act: '1', check: () => {
+          const g = got(); if (!g.flat().some(Boolean)) return '아직 1을 넣지 않았습니다.';
+          if (g.some((r, i) => r[i])) return '자기 자신으로 가는 칸은 0입니다.';
+          if (g.some((r, i) => r.some((v, j) => v !== g[j][i]))) return '대각선으로 접히지 않습니다. 한쪽 칸만 1인 곳이 있습니다.';
+          const bad = g.map((r, i) => r.join() === PARK[i].join() ? null : i + '번').filter(Boolean);
+          return !bad.length || '지도에서 그 곳과 이어진 곳을 다시 셉니다. 다시 볼 줄: ' + bad.join(', ');
+        } },
+      q('q1', 'park[1][3]', () => W.isNum('q1', 1), '1번 줄을 먼저 꺼내고, 그 줄의 3번 칸을 봅니다.', '1'),
+      q('q2', '놀이터의 차수', () => W.isNum('q2', 3), '3번 줄의 1을 셉니다.', '1'),
+      q('q3', '활동 1 간선 수', () => W.isNum('q3', 5), '1을 모두 센 뒤 반으로 나눕니다. 간선 하나가 두 칸에 적혀 있습니다.', '1'),
+      b('g2v', '활동 2 정점', '2', () => { const L = W.glook('g2'); return !L.n ? '아직 그리지 않았습니다.' : L.blank ? '이름이 빈 정점이 있습니다.' : L.dup ? '이름이 같은 정점이 있습니다.' : W.same(L.names, FRN.map(W.norm)) || 'names에 있는 다섯 친구를 정점으로 놓습니다.'; }),
+      b('g2e', '활동 2 간선', '2', () => { const L = W.glook('g2'); if (!L.m) return '아직 간선이 없습니다.'; const want = FRE.map(([a, c]) => [W.norm(a), W.norm(c)].sort().join('|')); if (W.same(L.pairs, want)) return true; return want.some(p => !L.pairs.includes(p)) ? '줄마다 1이 있는 칸을 찾아 빠진 간선을 잇습니다.' : '표에서 0인데 이은 간선이 있습니다.'; }),
+      q('q4', '서준의 차수', () => W.isNum('q4', 3), '1번 서준의 줄에서 1을 셉니다.', '2'),
+      q('q5', '활동 2 간선 수', () => W.isNum('q5', 6), '1을 모두 센 뒤 반으로 나눕니다.', '2'),
+      q('q6', '활동 2 사이클', () => W.cycleIn(W.val('q6'), fr), '표에서 이어진 친구만 따라 한 바퀴 도는 길을 씁니다.', '2'),
+      line('c1', 'row2 = [0, 1, 0, 1]', 'row2 = [0, 1, 0, 1', v => !v.endsWith(']') ? '여는 괄호와 닫는 괄호의 수를 셉니다.' : '처음 코드와 비교해서 다시 봅니다.'),
+      line('c2', 'row3 = [1, 0, 1, 0]', 'row3 = [1, 0, 0, 0]', v => '1번 줄 row2와 비교합니다. 무방향 표는 대각선으로 접힙니다.'),
+      line('c3', 'm = [row0, row1, row2, row3]', 'm = [row0, row1, row2 row3]', v => '값과 값 사이에 빠진 것이 있습니다.'),
+      line('c4', 'print(m[0][2])', 'print(m[0, 2])', v => v.includes('[0,2]') ? '줄을 꺼낸 뒤 칸을 꺼냅니다. 대괄호를 두 번 씁니다.' : '처음 코드와 비교해서 다시 봅니다.')
+    ];
+  },
+  extra: W => ['활동 1 표: ' + PARK.map((r, i) => r.map((v, j) => W.val(`p-${i}-${j}`) === '1' ? 1 : 0).join('')).join(' / '), '활동 2 그래프: ' + W.glook('g2').text]
+};
+
+</script>
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const KEY = 'ds-ws-' + LESSON.id, NH = 48;
+const fresh = () => ({ sid: '', name: '', b: {}, f: {}, tries: 0, first: {}, last: null, at: '' });
+let S = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 저장할 수 없는 브라우저 */ } };
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+const norm = s => String(s || '').normalize('NFKC').replace(/\s+/g, '');
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const svgEl = (tag, cls) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); if (cls) e.setAttribute('class', cls); return e; };
+const pen = document.createElement('canvas').getContext('2d');
+const widthOf = t => { pen.font = "700 17px 'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif"; return Math.min(260, Math.max(112, Math.ceil(pen.measureText(t || '').width) + 44)); };
+const SIDE = { t: '위쪽', r: '오른쪽', b: '아래쪽', l: '왼쪽' };
+
+/* ---------- 점을 이어 그리는 판 ---------- */
+class Board {
+  constructor(host) {
+    this.key = host.dataset.board; this.act = host.dataset.act; this.chips = host.hasAttribute('data-chips'); this.undo = []; this.sel = null; this.edit = null; this.link = null; this.drag = null; this.placing = false;
+    const tools = el('div', 'tools');
+    this.bAdd = el('button', 'btn main', '+ 노드'); this.bUndo = el('button', 'btn', '되돌리기'); this.bClear = el('button', 'btn', '모두 지우기');
+    for (const b of [this.bAdd, this.bUndo, this.bClear]) { b.type = 'button'; tools.append(b); }
+    this.msg = el('div', 'say'); this.msg.setAttribute('role', 'status'); tools.append(this.msg);
+    this.el = el('div', 'board'); this.el.style.height = (host.dataset.h || 440) + 'px';
+    this.svg = svgEl('svg'); this.el.append(this.svg); host.append(tools, this.el);
+    this.bAdd.addEventListener('click', e => e.detail === 0 ? this.addFree() : this.setPlacing(!this.placing));
+    this.bUndo.addEventListener('click', () => this.back());
+    this.bClear.addEventListener('click', () => { if (!this.d.nodes.length) return; this.snap(); this.d.nodes = []; this.d.edges = []; this.reset(); this.draw(); this.changed(); this.say('모두 지웠습니다. 잘못 눌렀으면 [되돌리기]를 누릅니다.'); });
+    this.el.addEventListener('pointerdown', e => this.down(e));
+    this.el.addEventListener('click', e => this.click(e));
+    window.addEventListener('pointermove', e => this.move(e));
+    window.addEventListener('pointerup', e => this.up(e));
+    window.addEventListener('pointercancel', () => { this.drag = null; this.unlink(); });
+    this.el.addEventListener('keydown', e => this.keys(e));
+    this.draw();
+  }
+  get d() { return S.b[this.key] || (S.b[this.key] = { nodes: [], edges: [], seq: 1 }); }
+  say(t) { this.msg.textContent = t || ''; }
+  snap() { this.undo.push(JSON.stringify(this.d)); if (this.undo.length > 80) this.undo.shift(); this.bUndo.disabled = false; }
+  back() { if (!this.undo.length) return; S.b[this.key] = JSON.parse(this.undo.pop()); this.reset(); this.draw(); this.changed(); this.say('한 단계 되돌렸습니다.'); }
+  reset() { this.sel = this.edit = this.link = this.drag = null; this.setPlacing(false); }
+  changed() { save(); clearAct(this.act); }
+  node(id) { return this.d.nodes.find(n => n.id === id); }
+  pt(e) { const r = this.el.getBoundingClientRect(); return { x: e.clientX - r.left - this.el.clientLeft, y: e.clientY - r.top - this.el.clientTop }; }
+  clamp(n) { const w = widthOf(n.t) / 2 + 10, W = this.el.clientWidth || 900, H = this.el.clientHeight || 440; n.x = Math.round(Math.max(w, Math.min(W - w, n.x))); n.y = Math.round(Math.max(NH / 2 + 12, Math.min(H - NH / 2 - 12, n.y))); }
+  dot(n, s) { const w = widthOf(n.t) / 2, h = NH / 2; return s === 't' ? [n.x, n.y - h] : s === 'b' ? [n.x, n.y + h] : s === 'l' ? [n.x - w, n.y] : [n.x + w, n.y]; }
+  near(n, p) { return Object.keys(SIDE).map(s => { const [x, y] = this.dot(n, s); return [Math.hypot(x - p.x, y - p.y), s]; }).sort((a, b) => a[0] - b[0])[0][1]; }
+
+  setPlacing(on) {
+    this.placing = on; this.bAdd.setAttribute('aria-pressed', on); this.bAdd.textContent = on ? '그만두기' : '+ 노드'; this.el.style.cursor = on ? 'copy' : '';
+    if (on) { this.unlink(); this.stopEdit(); this.say('노드를 놓을 자리를 누릅니다.'); } else this.say('');
+  }
+  add(x, y) { this.snap(); const n = { id: this.d.seq++, x, y, t: '' }; this.clamp(n); this.d.nodes.push(n); this.setPlacing(false); this.draw(); this.changed(); this.startEdit(n.id, true); this.say('이름을 쓰고 엔터를 칩니다.'); }
+  addFree() { const k = this.d.nodes.length; this.add(80 + (k % 6) * 150, 50 + Math.floor(k / 6) * 90); }
+  remove(id) { this.snap(); this.d.nodes = this.d.nodes.filter(n => n.id !== id); this.d.edges = this.d.edges.filter(e => e.a !== id && e.b !== id); this.sel = this.edit = this.link = null; this.draw(); this.changed(); this.say('노드를 지웠습니다.'); }
+  cut(i) { this.snap(); this.d.edges.splice(i, 1); this.draw(); this.changed(); this.say('간선을 지웠습니다. 잘못 눌렀으면 [되돌리기]를 누릅니다.'); }
+  connect(id, side) {
+    const L = this.link; this.link = null;
+    if (this.d.edges.some(e => (e.a === L.id && e.b === id) || (e.b === L.id && e.a === id))) { this.draw(); this.say('두 노드는 이미 이어져 있습니다.'); return; }
+    this.snap(); this.d.edges.push({ a: L.id, as: L.side, b: id, bs: side }); this.draw(); this.changed(); this.say('간선을 이었습니다.');
+  }
+  unlink(t) { if (!this.link) return; this.link = null; this.el.classList.remove('linking'); $$('.dot.on', this.el).forEach(x => x.classList.remove('on')); this.rubber(); if (t != null) this.say(t); }
+  select(id) { this.sel = id; $$('.node', this.el).forEach(x => x.classList.toggle('sel', +x.dataset.id === id)); }
+  startEdit(id, isNew) {
+    this.stopEdit(); const box = $(`.node[data-id="${id}"]`, this.el), inp = box && $('input', box); if (!inp) return;
+    this.edit = id; this.before = isNew ? null : JSON.stringify(this.d); this.select(id); box.classList.add('edit'); inp.readOnly = false; inp.tabIndex = 0; inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+  }
+  stopEdit() {
+    if (this.edit == null) return; const box = $(`.node[data-id="${this.edit}"]`, this.el); this.edit = null;
+    if (box) { box.classList.remove('edit'); const i = $('input', box); i.readOnly = true; if (document.activeElement === i) i.blur(); }
+    if (this.before && this.before !== JSON.stringify(this.d)) { this.undo.push(this.before); this.bUndo.disabled = false; } this.before = null;
+  }
+
+  down(e) {
+    this.skip = false;
+    if (e.button > 0 || this.placing) return;
+    const dot = e.target.closest('.dot'), box = e.target.closest('.node'), id = box && +box.dataset.id;
+    if (e.target.closest('.del')) return;
+    if (dot) {
+      this.stopEdit(); const side = dot.dataset.s;
+      if (this.link && this.link.id !== id) { this.connect(id, side); this.skip = true; return; }
+      if (this.link && this.link.side === side) { this.unlink('잇기를 그만두었습니다.'); this.skip = true; return; }
+      this.unlink(); this.begin(id, side, this.pt(e), dot); return;
+    }
+    if (box) {
+      if (this.link) { if (this.link.id !== id) this.connect(id, this.near(this.node(id), this.pt(e))); else this.unlink('잇기를 그만두었습니다.'); return; }
+      if (this.edit === id) return;
+      this.stopEdit(); const n = this.node(id); this.select(id); this.drag = { id, p: this.pt(e), x: n.x, y: n.y, moved: false }; return;
+    }
+    this.stopEdit(); this.unlink('잇기를 그만두었습니다.'); this.select(null);
+  }
+  begin(id, side, p, dot) { this.link = { id, side, p, held: true, moved: false }; this.select(id); this.el.classList.add('linking'); dot.classList.add('on'); this.say('이을 노드의 점을 누릅니다.'); }
+  move(e) {
+    if (this.drag) {
+      const g = this.drag, p = this.pt(e), dx = p.x - g.p.x, dy = p.y - g.p.y;
+      if (!g.moved && Math.hypot(dx, dy) < 6) return;
+      if (!g.moved) { g.moved = true; this.snap(); $(`.node[data-id="${g.id}"]`, this.el).classList.add('drag'); }
+      const n = this.node(g.id); n.x = g.x + dx; n.y = g.y + dy; this.clamp(n); this.place(); return;
+    }
+    if (this.link) { const p = this.pt(e); if (this.link.held && Math.hypot(p.x - this.link.p.x, p.y - this.link.p.y) > 10) this.link.moved = true; this.rubber(p); }
+  }
+  up(e) {
+    if (this.drag) { const g = this.drag; this.drag = null; const box = $(`.node[data-id="${g.id}"]`, this.el); if (box) box.classList.remove('drag'); if (g.moved) this.changed(); else this.startEdit(g.id); return; }
+    if (this.link && this.link.held) {
+      this.link.held = false; if (!this.link.moved) return;
+      const at = document.elementFromPoint(e.clientX, e.clientY), box = at && at.closest('.node'), id = box && this.el.contains(box) ? +box.dataset.id : null;
+      if (id != null && id !== this.link.id) { const dt = at.closest('.dot'); this.connect(id, dt ? dt.dataset.s : this.near(this.node(id), this.pt(e))); } else this.unlink('점에서 점까지 잇습니다. 다시 해 봅니다.');
+      this.skip = true;
+    }
+  }
+  click(e) {
+    if (this.placing) { if (e.target.closest('.node')) this.say('빈 자리를 누릅니다.'); else { const p = this.pt(e); this.add(p.x, p.y); } return; }
+    const del = e.target.closest('.del'); if (del) { this.remove(+del.parentNode.dataset.id); return; }
+    const dot = e.target.closest('.dot');
+    if (dot && e.detail === 0) { const id = +dot.parentNode.dataset.id, s = dot.dataset.s; if (this.link && this.link.id !== id) this.connect(id, s); else if (this.link) this.unlink('잇기를 그만두었습니다.'); else { this.begin(id, s, { x: 0, y: 0 }, dot); this.link.held = false; } return; }
+    if (this.skip) { this.skip = false; return; }
+    const hit = e.target.closest('.ehit'); if (hit) this.cut(+hit.dataset.i);
+  }
+  keys(e) {
+    if (e.key === 'Escape') { this.unlink('잇기를 그만두었습니다.'); if (this.placing) this.setPlacing(false); return; }
+    const box = e.target.closest('.node'); if (!box || e.target !== box) return; const n = this.node(+box.dataset.id), k = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key];
+    if (k) { e.preventDefault(); this.snap(); n.x += k[0]; n.y += k[1]; this.clamp(n); this.place(); this.changed(); }
+    else if (e.key === 'Enter') { e.preventDefault(); this.startEdit(n.id); }
+    else if (e.key === 'Delete') { e.preventDefault(); this.remove(n.id); }
+  }
+
+  draw() {
+    $$('.node', this.el).forEach(x => x.remove()); this.svg.replaceChildren(); this.el.classList.remove('linking'); this.bUndo.disabled = !this.undo.length;
+    this.d.edges.forEach((ed, i) => { const g = svgEl('g', 'edge'), a = svgEl('line', 'eline'), b = svgEl('line', 'ehit'); b.dataset.i = i; const t = svgEl('title'); t.textContent = '누르면 간선이 지워집니다'; b.append(t); g.append(a, b); this.svg.append(g); });
+    this.rub = svgEl('line', 'rubber'); this.rub.style.display = 'none'; this.svg.append(this.rub);
+    for (const n of this.d.nodes) {
+      const box = el('div', 'node' + (n.id === this.sel ? ' sel' : '')); box.dataset.id = n.id; box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '노드 ' + (n.t || '이름 없음'));
+      const inp = el('input'); inp.value = n.t; inp.placeholder = '이름'; inp.maxLength = 24; inp.readOnly = true; inp.tabIndex = -1; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', '노드 이름');
+      inp.addEventListener('input', () => { n.t = inp.value; box.setAttribute('aria-label', '노드 ' + (n.t || '이름 없음')); this.clamp(n); this.place(); this.changed(); });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); this.stopEdit(); this.say(''); } });
+      inp.addEventListener('blur', () => { if (this.edit === n.id) this.stopEdit(); });
+      const del = el('button', 'del', '×'); del.type = 'button'; del.tabIndex = -1; del.setAttribute('aria-label', '이 노드 지우기');
+      box.append(inp);
+      for (const s of Object.keys(SIDE)) { const b = el('button', 'dot'); b.type = 'button'; b.dataset.s = s; b.setAttribute('aria-label', SIDE[s] + ' 점'); box.append(b); }
+      box.append(del); this.el.append(box);
+    }
+    $$('.chip', this.el).forEach(x => x.remove()); this.chipEls = this.chips ? this.d.edges.map(() => { const c = el('div', 'chip'); c.setAttribute('aria-hidden', 'true'); this.el.append(c); return c; }) : [];
+    this.place();
+  }
+  place() {
+    for (const n of this.d.nodes) {
+      const box = $(`.node[data-id="${n.id}"]`, this.el); if (!box) continue; const w = widthOf(n.t); box.style.left = n.x + 'px'; box.style.top = n.y + 'px'; box.style.width = w + 'px';
+      const iw = w - 6, ih = NH - 6, pos = { t: [iw / 2, -1.5], b: [iw / 2, ih + 1.5], l: [-1.5, ih / 2], r: [iw + 1.5, ih / 2] };
+      $$('.dot', box).forEach(b => { b.style.left = pos[b.dataset.s][0] + 'px'; b.style.top = pos[b.dataset.s][1] + 'px'; });
+    }
+    $$('g.edge', this.svg).forEach((g, i) => { const e = this.d.edges[i], [x1, y1] = this.dot(this.node(e.a), e.as), [x2, y2] = this.dot(this.node(e.b), e.bs); for (const l of $$('line', g)) { l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); } });
+    (this.chipEls || []).forEach((c, i) => { const e = this.d.edges[i], a = this.node(e.a), b = this.node(e.b), [x1, y1] = this.dot(a, e.as), [x2, y2] = this.dot(b, e.bs);
+      if (Math.abs(a.y - b.y) < 30) { c.hidden = true; return; } const [u, l] = a.y < b.y ? [a, b] : [b, a], yes = l.x <= u.x;
+      c.hidden = false; c.className = 'chip ' + (yes ? 'y' : 'n'); c.textContent = yes ? '네' : '아니요'; c.style.left = (x1 + x2) / 2 + 'px'; c.style.top = (y1 + y2) / 2 + 'px'; });
+  }
+  rubber(p) { if (!this.rub) return; if (!this.link || !p) { this.rub.style.display = 'none'; return; } const [x, y] = this.dot(this.node(this.link.id), this.link.side); this.rub.style.display = ''; this.rub.setAttribute('x1', x); this.rub.setAttribute('y1', y); this.rub.setAttribute('x2', p.x); this.rub.setAttribute('y2', p.y); }
+}
+
+/* ---------- 그래프 살펴보기 (무방향) ---------- */
+function glook(key) {
+  const d = S.b[key] || { nodes: [], edges: [] }, by = new Map(d.nodes.map(n => [n.id, n])), nb = new Map(d.nodes.map(n => [n.id, []]));
+  for (const e of d.edges) { nb.get(e.a).push(e.b); nb.get(e.b).push(e.a); }
+  const names = d.nodes.map(n => norm(n.t)), nameOf = id => norm(by.get(id).t), pk = (a, b) => [norm(a), norm(b)].sort().join('|');
+  const pairs = d.edges.map(e => pk(by.get(e.a).t, by.get(e.b).t));
+  const seen = new Set(); let comps = 0;
+  for (const n of d.nodes) { if (seen.has(n.id)) continue; comps++; const st = [n.id]; while (st.length) { const i = st.pop(); if (seen.has(i)) continue; seen.add(i); st.push(...nb.get(i)); } }
+  const degBy = new Map(d.nodes.map(n => [nameOf(n.id), nb.get(n.id).length]));
+  return { d, n: d.nodes.length, m: d.edges.length, names, pairs, comps, joined: d.nodes.length > 0 && comps === 1, cycle: d.edges.length > d.nodes.length - comps,
+    blank: names.some(x => !x), dup: new Set(names).size !== names.length, degs: d.nodes.map(n => nb.get(n.id).length), deg: name => degBy.get(norm(name)),
+    hasEdge: (a, b) => pairs.includes(pk(a, b)),
+    text: !d.nodes.length ? '(그리지 않음)' : '정점: ' + d.nodes.map(x => x.t.trim() || '(빈칸)').join(', ') + ' / 간선: ' + (d.edges.map(e => by.get(e.a).t.trim() + '-' + by.get(e.b).t.trim()).join(', ') || '없음') };
+}
+const pairKey = (a, b) => [norm(a), norm(b)].sort().join('|');
+const fixed = list => { const P = list.map(([a, b]) => pairKey(a, b)); return (a, b) => P.includes(pairKey(a, b)); };
+/* 사이클 글 확인: "가 - 나 - 다 - 가" 처럼 씁니다. 처음 이름을 끝에 다시 써도 됩니다. */
+const cycleIn = (text, has) => { const t = String(text || '').normalize('NFKC').split(/[-–—→>,·\s]+/).map(norm).filter(Boolean); if (t.length > 1 && t[0] === t[t.length - 1]) t.pop(); return t.length >= 3 && new Set(t).size === t.length && t.every((x, i) => has(x, t[(i + 1) % t.length])); };
+const val = id => S.f[id] || '';
+const same = (a, b) => a.length === b.length && [...a].sort().join('|') === [...b].sort().join('|');
+const list = (v, n) => { let t = v.normalize('NFKC').split(/[,、\/·]+/).map(norm).filter(Boolean); if (t.length === 1 && n > 1) t = v.trim().split(/\s+/).map(norm); return t; };
+const isSet = (id, want) => same(list(val(id), want.length), want.map(norm));
+const isNum = (id, n) => { const m = norm(val(id)).match(/^(\d+)(개|곳)?$/); return !!m && +m[1] === n; };
+const codeNorm = s => String(s || '').normalize('NFKC').replace(/[“”„‟‘’'′″]/g, '"').replace(/\s+/g, '');
+/* 리스트 한 줄 확인: name = ["가", "나"] (값의 순서는 따지지 않습니다) */
+const listLine = (id, name, want, start, miss) => {
+  const v = codeNorm(val(id)); if (v === codeNorm(start)) return '아직 고치지 않았습니다.';
+  const m = v.match(new RegExp('^' + name + '=\\[(.*)\\]$')); if (!m) return '변수 이름, 등호, 대괄호 모양을 처음 코드와 비교합니다.';
+  const items = m[1] ? m[1].split(',') : [];
+  if (items.some(x => x.includes('""'))) return '값과 값 사이에 빠진 것이 있습니다.';
+  if (items.some(x => !/^"[^"]+"$/.test(x))) return '글자 앞뒤에 빠진 것이 있습니다.';
+  return same(items.map(x => x.slice(1, -1)), want) || miss;
+};
+window.WS = { glook, fixed, cycleIn, val, isSet, isNum, norm, same, codeNorm, listLine };
+
+/* ---------- 채점 ---------- */
+const ITEMS = LESSON.items(window.WS);
+const markEl = id => document.getElementById('m-' + id);
+const YET = /^(아직|먼저)/;
+function mark(id, ok, hint) { const yet = ok === false && YET.test(hint || ''); const m = markEl(id), i = document.getElementById(id); if (m) { m.className = (m.tagName === 'LI' ? '' : 'mark ') + (ok === null ? '' : ok ? 'ok' : yet ? 'yet' : 'no'); m.textContent = ok === null ? '' : (m.dataset.t ? m.dataset.t + ': ' : '') + (ok ? '맞습니다' : yet ? hint : '다시 봅니다. ' + hint); } if (i && i.tagName === 'INPUT') { i.classList.toggle('ok', ok === true); i.classList.toggle('no', ok === false && !yet); } }
+function clearAct(act) { ITEMS.filter(t => t.act === act && (t.board || t.own)).forEach(t => mark(t.id, null)); }
+function sumText() { const s = $('#sum'); if (!S.last) { s.textContent = '다 풀면 [채점하기]를 누릅니다.'; return; } const L = S.last; s.textContent = `맞은 것 ${L.ok} / ${ITEMS.length}. ` + (L.ok === ITEMS.length ? '모두 맞았습니다.' : [L.bad.length ? `다시 볼 것 ${L.bad.length}개` : '', L.yet.length ? `아직 안 푼 것 ${L.yet.length}개` : ''].filter(Boolean).join(', ')); }
+function grade() {
+  for (const k of ['sid', 'name']) if (!S[k].trim()) { const i = $('#' + k); i.scrollIntoView({ block: 'center' }); i.focus(); $('#sum').textContent = (k === 'sid' ? '학번' : '이름') + '을 먼저 씁니다.'; return; }
+  boards.forEach(b => b.stopEdit());
+  const bad = [], yet = []; for (const t of ITEMS) { const r = t.check(), ok = r === true, skip = !ok && YET.test(r || ''); mark(t.id, ok, ok ? '' : r || ''); if (skip) { yet.push(t.name); continue; } if (!ok) bad.push(t.name); if (!(t.id in S.first)) S.first[t.id] = ok; }
+  S.tries++; S.last = { ok: ITEMS.length - bad.length - yet.length, bad, yet }; S.at = new Date().toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); save(); sumText(); report();
+}
+async function report() {
+  $('#out').hidden = !S.last; $('#copy').disabled = !S.last; if (!S.last) return; const f = a => a.join(', ') || '없음', one = ITEMS.filter(t => S.first[t.id] === true).length;
+  const lines = [`[${LESSON.title}] ${S.sid.trim()} ${S.name.trim()}`, `한 번에 맞힌 것 ${one}/${ITEMS.length}, 마지막 ${S.last.ok}/${ITEMS.length}, 채점 ${S.tries}번 (${S.at})`, `처음에 틀린 것: ${f(ITEMS.filter(t => S.first[t.id] === false).map(t => t.name))}`, `지금 틀린 것: ${f(S.last.bad)}`, `풀지 않은 것: ${f(S.last.yet)}`, ...LESSON.extra(window.WS)];
+  $('#outText').value = lines.join('\n');
+  try { const c = await pack(); $('#outText').value = lines.concat('이어 하기 코드: ' + c).join('\n'); } catch (e) { /* 코드를 만들 수 없는 브라우저 */ }
+}
+async function copyText(t, okMsg) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { t.focus(); t.select(); try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } }
+  $('#sum').textContent = ok ? okMsg : '복사되지 않았습니다. 글을 직접 선택해 복사합니다.';
+}
+
+/* ---------- 이어 하기 코드 ---------- */
+const b64 = u8 => { let s = ''; for (const c of u8) s += String.fromCharCode(c); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+const zip = async (u8, on) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(on ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'))).arrayBuffer());
+async function pack() {
+  const o = { l: LESSON.id }; for (const k of ['b', 'f', 'tries', 'first', 'last', 'at']) o[k] = S[k];
+  let u = new TextEncoder().encode(JSON.stringify(o)), t = 'A';
+  if (window.CompressionStream) { try { u = await zip(u, true); t = 'Z'; } catch (e) { t = 'A'; u = new TextEncoder().encode(JSON.stringify(o)); } }
+  return LESSON.code + t + '.' + b64(u);
+}
+async function unpack(s) {
+  const m = String(s || '').replace(/\s+/g, '').replace(/^이어하기코드:/, '').match(/^([A-Za-z0-9]+?)([AZ])\.([A-Za-z0-9_-]+)$/);
+  if (!m) throw new Error('코드 모양이 아닙니다. 처음부터 끝까지 모두 복사했는지 봅니다.');
+  if (m[1] !== LESSON.code) throw new Error('다른 활동지의 코드입니다. 이 활동지에서 받은 코드를 붙여 넣습니다.');
+  let o;
+  try { let u = unb64(m[3]); if (m[2] === 'Z') u = await zip(u, false); o = JSON.parse(new TextDecoder().decode(u)); } catch (e) { throw new Error('코드가 잘렸습니다. 처음부터 끝까지 모두 복사했는지 봅니다.'); }
+  if (!o || o.l !== LESSON.id) throw new Error('다른 활동지의 코드입니다.');
+  return o;
+}
+async function showKeep() {
+  const c = await pack(); $('#keepText').value = c; $('#keepBox').hidden = false; $('#keepBox').scrollIntoView({ block: 'center' });
+  $('#sum').textContent = '이어 하기 코드를 만들었습니다. [코드 복사]를 누릅니다.';
+}
+async function loadCode() {
+  const msg = $('#loadMsg');
+  try {
+    const o = await unpack($('#loadText').value);
+    S = Object.assign(fresh(), o, { sid: S.sid, name: S.name }); delete S.l; save(); bind(); $('#again').hidden = true;
+    $('#loadText').value = ''; msg.className = 'ok'; msg.textContent = '불러왔습니다. 이어서 합니다.';
+  } catch (e) { msg.className = 'no'; msg.textContent = e.message; }
+}
+
+/* ---------- 시작 ---------- */
+let boards = [];
+function bind() {
+  for (const k of ['sid', 'name']) { const i = $('#' + k); i.value = S[k]; i.oninput = () => { S[k] = i.value; save(); if (S.last) report(); }; }
+  $$('[data-f]').forEach(i => { if (S.f[i.id] == null && i.dataset.start != null) S.f[i.id] = i.dataset.start; i.value = S.f[i.id] || ''; i.oninput = () => { S.f[i.id] = i.value; mark(i.id, null); save(); }; });
+  $$('[data-tog]').forEach(b => { if (S.f[b.id] == null) S.f[b.id] = b.dataset.tog || '0'; const show = () => { const on = S.f[b.id] === '1'; b.textContent = on ? '1' : '0'; b.setAttribute('aria-pressed', on); }; show();
+    b.onclick = () => { S.f[b.id] = S.f[b.id] === '1' ? '0' : '1'; show(); if (b.dataset.g) mark(b.dataset.g, null); save(); }; });
+  $$('[data-board]').forEach(h => h.replaceChildren()); boards = $$('[data-board]').map(h => new Board(h)); ITEMS.forEach(t => mark(t.id, null)); sumText(); report();
+  $('#keepBox').hidden = true;
+}
+const old = load(), used = o => o && (o.sid || o.name || o.tries || Object.values(o.b || {}).some(b => b.nodes.length) || Object.keys(o.f || {}).length);
+bind();
+if (used(old)) {
+  $('#again').hidden = false; $('#againWho').textContent = `${[old.sid, old.name].filter(Boolean).join(' ') || '이름 없는 학생'}의 활동지가 이 컴퓨터에 남아 있습니다. 내 것이면 이어서 합니다.`;
+  $('#goOn').onclick = () => { S = Object.assign(fresh(), old); bind(); $('#again').hidden = true; };
+  $('#startNew').onclick = () => { S = fresh(); save(); bind(); $('#again').hidden = true; $('#sid').focus(); };
+}
+$('#grade').onclick = grade;
+$('#copy').onclick = () => { $('#out').scrollIntoView({ block: 'center' }); copyText($('#outText'), '복사했습니다. 구글폼에 붙여 넣습니다.'); };
+$('#keep').onclick = showKeep;
+$('#keepCopy').onclick = () => copyText($('#keepText'), '코드를 복사했습니다. Colab 사본 맨 아래 칸에 붙여 둡니다.');
+$('#loadGo').onclick = loadCode;
+if (typeof FORM_URL === 'string' && FORM_URL) { const a = $('#form'); a.href = FORM_URL; a.hidden = false; }
+})();
+
+</script>
+</body>
+</html>
