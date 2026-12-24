@@ -484,7 +484,7 @@ async function pack() {
   return LESSON.code + t + '.' + b64(u);
 }
 async function unpack(s) {
-  const m = String(s || '').replace(/\s+/g, '').replace(/^이어하기코드:/, '').match(/^([A-Za-z0-9]+?)([AZ])\.([A-Za-z0-9_-]+)$/);
+  const m = String(s || '').replace(/\s+/g, '').match(/([A-Z]\d+)([AZ])\.([A-Za-z0-9_-]+)/);
   if (!m) throw new Error('코드 모양이 아닙니다. 처음부터 끝까지 모두 복사했는지 봅니다.');
   if (m[1] !== LESSON.code) throw new Error('다른 활동지의 코드입니다. 이 활동지에서 받은 코드를 붙여 넣습니다.');
   let o;
